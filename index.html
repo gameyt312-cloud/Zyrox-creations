@@ -1,12 +1,12 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="ZYROX CREATIONS — original digital projects, tools and free downloads.">
-<title>ZYROX CREATIONS — Official Website</title>
+<meta name="description" content="ZYROX CREATIONS - Free digital creations, Minecraft plugins, mods, apps, tools and assets.">
+<title>ZYROX CREATIONS — Official Platform</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,19 +14,19 @@
 
 <style>
 :root {
-  color-scheme: dark;
   --bg:#080808;
   --panel:#111;
+  --panel2:#171717;
   --line:#292929;
   --white:#f5f5f5;
   --muted:#999;
-  --max:1160px;
+  --max:1200px;
 }
 
 * {
-  box-sizing:border-box;
   margin:0;
   padding:0;
+  box-sizing:border-box;
 }
 
 html {
@@ -41,43 +41,53 @@ body {
   overflow-x:hidden;
 }
 
-a { color:inherit;text-decoration:none; }
-button,input { font:inherit; }
-button { cursor:pointer; }
+button,input,select {
+  font:inherit;
+}
 
-.wrap {
+button,a {
+  -webkit-tap-highlight-color:transparent;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button {
+  cursor:pointer;
+}
+
+.container {
   width:min(var(--max),calc(100% - 40px));
   margin:auto;
 }
 
-::selection {
-  background:#fff;
-  color:#000;
-}
-
-.grid-bg {
+.background-grid {
   position:fixed;
   inset:0;
-  z-index:-2;
+  z-index:-1;
   pointer-events:none;
   background-image:
     linear-gradient(#ffffff08 1px,transparent 1px),
     linear-gradient(90deg,#ffffff08 1px,transparent 1px);
   background-size:48px 48px;
-  mask-image:linear-gradient(#000,transparent 85%);
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
 }
+
+/* HEADER */
 
 header {
   position:sticky;
   top:0;
-  z-index:20;
+  z-index:100;
   background:#080808ed;
-  backdrop-filter:blur(16px);
+  backdrop-filter:blur(18px);
   border-bottom:1px solid var(--line);
 }
 
-.nav {
-  height:80px;
+.navbar {
+  height:78px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -91,141 +101,146 @@ header {
 }
 
 .brand img {
-  width:52px;
-  height:52px;
+  width:48px;
+  height:48px;
   object-fit:contain;
-  background:#000;
-  border-radius:9px;
+  border-radius:8px;
 }
 
-.brand-name {
-  font-size:17px;
+.brand h2 {
+  font-size:15px;
   font-weight:900;
   letter-spacing:1px;
-  white-space:nowrap;
 }
 
-.brand-name span { color:#999; }
+.brand h2 span {
+  color:#999;
+}
 
 .nav-links {
   display:flex;
-  gap:28px;
+  gap:26px;
 }
 
 .nav-links a {
-  font-size:12px;
-  font-weight:650;
   color:#aaa;
+  font-size:11px;
+  font-weight:750;
 }
 
-.nav-links a:hover { color:white; }
+.nav-links a:hover {
+  color:white;
+}
 
 .nav-cta {
   padding:12px 16px;
-  background:#fff;
-  color:#000;
-  font-size:11px;
+  background:white;
+  color:black;
+  font-size:10px;
   font-weight:900;
 }
+
+/* HERO */
 
 .hero {
   min-height:560px;
   display:flex;
   align-items:center;
-  padding:90px 0 75px;
   position:relative;
   overflow:hidden;
 }
 
 .hero-content {
+  max-width:740px;
   position:relative;
   z-index:2;
-  max-width:720px;
+  padding:85px 0;
 }
 
-.tag {
+.eyebrow {
   display:inline-flex;
   align-items:center;
   gap:9px;
-  padding:9px 12px;
-  border:1px solid #383838;
+  padding:10px 13px;
   background:#111;
+  border:1px solid #383838;
   color:#ccc;
   font-size:10px;
-  font-weight:800;
+  font-weight:850;
   letter-spacing:1.4px;
 }
 
-.tag i {
+.eyebrow i {
   width:7px;
   height:7px;
   border-radius:50%;
   background:white;
 }
 
-h1 {
-  font-size:clamp(45px,8vw,88px);
-  font-weight:900;
-  line-height:.99;
+.hero h1 {
+  font-size:clamp(48px,8vw,88px);
+  line-height:.98;
   letter-spacing:-4px;
-  margin-top:26px;
+  font-weight:900;
+  margin-top:27px;
 }
 
-h1 span {
+.hero h1 span {
   display:block;
   color:transparent;
   -webkit-text-stroke:1px #aaa;
 }
 
-.hero-copy {
+.hero-description {
   max-width:560px;
-  margin-top:23px;
   color:#aaa;
-  font-size:15px;
-  line-height:1.85;
+  font-size:14px;
+  line-height:1.9;
+  margin-top:22px;
 }
 
 .hero-actions {
   display:flex;
   gap:12px;
   flex-wrap:wrap;
-  margin-top:30px;
+  margin-top:29px;
 }
 
 .btn {
   display:inline-flex;
-  align-items:center;
   justify-content:center;
+  align-items:center;
   min-height:47px;
   padding:0 19px;
-  font-size:11px;
+  font-size:10px;
   font-weight:900;
   transition:.2s;
 }
 
-.primary {
-  background:#fff;
-  color:#000;
-  border:1px solid white;
+.btn:hover {
+  transform:translateY(-3px);
 }
 
-.secondary {
+.btn-primary {
+  background:white;
+  color:black;
+}
+
+.btn-secondary {
   border:1px solid #444;
 }
 
-.btn:hover { transform:translateY(-2px); }
-
 .hero-logo {
   position:absolute;
+  width:min(34vw,350px);
+  aspect-ratio:1;
   right:3%;
   top:50%;
   transform:translateY(-50%);
-  width:min(34vw,350px);
-  aspect-ratio:1;
-  border:1px solid #252525;
-  background:#000;
+  border:1px solid #292929;
   border-radius:18px;
   overflow:hidden;
+  background:#000;
 }
 
 .hero-logo img {
@@ -234,243 +249,368 @@ h1 span {
   object-fit:contain;
 }
 
-.trust {
+/* STATS */
+
+.stats {
   display:grid;
   grid-template-columns:repeat(3,1fr);
+  background:#111;
   border:1px solid var(--line);
-  background:#101010;
 }
 
-.trust article {
-  padding:21px 23px;
+.stat {
+  padding:22px;
   border-right:1px solid var(--line);
 }
 
-.trust article:last-child { border:0; }
-
-.trust strong {
-  display:block;
-  font-size:14px;
+.stat:last-child {
+  border:0;
 }
 
-.trust span {
-  display:block;
-  color:var(--muted);
+.stat strong {
+  font-size:15px;
+}
+
+.stat p {
+  color:#999;
   font-size:11px;
-  margin-top:6px;
+  margin-top:7px;
 }
 
-section { padding:82px 0; }
+/* SECTIONS */
 
-.kicker {
+section {
+  padding:82px 0;
+}
+
+.section-label {
   color:#999;
   font-size:10px;
-  font-weight:800;
+  font-weight:900;
   letter-spacing:2px;
   margin-bottom:12px;
 }
 
 .section-title {
-  font-size:clamp(29px,5vw,45px);
-  font-weight:850;
+  font-size:clamp(30px,5vw,46px);
+  font-weight:900;
   letter-spacing:-2px;
 }
 
-.section-copy {
-  max-width:560px;
-  color:var(--muted);
+.section-description {
+  max-width:620px;
+  color:#999;
   font-size:13px;
-  line-height:1.8;
-  margin-top:11px;
+  line-height:1.9;
+  margin-top:12px;
 }
+
+/* LIBRARY */
 
 .free-banner {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:18px;
-  padding:22px 24px;
-  border:1px solid #555;
-  background:#151515;
-  margin:28px 0;
+  gap:15px;
+  padding:22px;
+  background:#141414;
+  border:1px solid #444;
+  margin:27px 0;
 }
 
-.free-banner strong { font-size:16px; }
+.free-banner strong {
+  font-size:15px;
+}
 
 .free-banner p {
   font-size:11px;
   color:#999;
-  margin-top:6px;
+  margin-top:7px;
 }
 
-.free-stamp {
-  border:1px solid #777;
+.free-label {
   padding:10px 13px;
-  font-size:11px;
+  border:1px solid #777;
+  font-size:10px;
   font-weight:900;
   white-space:nowrap;
 }
 
+.library-status {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:18px 0;
+  color:#999;
+  font-size:11px;
+}
+
+.status-left {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.status-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#888;
+}
+
+.status-dot.online {
+  background:#70d99b;
+}
+
+.status-dot.error {
+  background:#e7a36b;
+}
+
+.refresh-button {
+  background:#151515;
+  color:#fff;
+  border:1px solid #333;
+  padding:10px 14px;
+  font-size:10px;
+  font-weight:850;
+}
+
+.refresh-button:hover {
+  border-color:white;
+}
+
+/* SEARCH */
+
 .toolbar {
   display:flex;
-  gap:11px;
+  gap:10px;
   flex-wrap:wrap;
   margin:20px 0;
 }
 
 .search {
   flex:1;
-  min-width:210px;
-  padding:13px 15px;
+  min-width:190px;
+  padding:14px;
+  color:white;
   background:#111;
-  border:1px solid var(--line);
-  color:#fff;
+  border:1px solid #333;
   outline:none;
 }
 
-.search:focus { border-color:#aaa; }
+.search:focus {
+  border-color:#aaa;
+}
+
+.sort-select {
+  padding:13px;
+  color:white;
+  background:#111;
+  border:1px solid #333;
+  outline:none;
+  font-size:11px;
+}
+
+.sort-select option {
+  background:#111;
+}
 
 .filters {
   display:flex;
-  gap:7px;
   flex-wrap:wrap;
+  gap:7px;
+  margin:18px 0;
 }
 
 .filter {
   padding:11px 13px;
   background:#111;
-  border:1px solid var(--line);
   color:#aaa;
-  font-size:10px;
+  border:1px solid #333;
+  font-size:9px;
   font-weight:900;
+  transition:.2s;
 }
 
-.filter.active,.filter:hover {
+.filter:hover,
+.filter.active {
   background:white;
   color:black;
   border-color:white;
 }
 
+.category-count {
+  margin-left:5px;
+  opacity:.65;
+}
+
+/* FILE CARDS */
+
 .download-grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
+  gap:15px;
 }
 
-.download-card {
+.file-card {
   min-width:0;
   padding:22px;
   background:#111;
-  border:1px solid var(--line);
+  border:1px solid #292929;
   transition:.2s;
+  animation:appear .3s ease;
 }
 
-.download-card:hover {
+.file-card:hover {
+  border-color:#777;
   transform:translateY(-4px);
-  border-color:#666;
 }
 
-.product-icon {
+@keyframes appear {
+  from {
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.file-icon {
   width:48px;
   height:48px;
   display:grid;
   place-items:center;
-  background:#1d1d1d;
+  font-size:22px;
+  background:#1c1c1c;
   border:1px solid #333;
-  font-size:23px;
-  margin-bottom:19px;
+  margin-bottom:18px;
 }
 
-.product-category {
-  font-size:9px;
-  font-weight:850;
-  letter-spacing:1.5px;
+.file-category {
   color:#aaa;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.3px;
   text-transform:uppercase;
 }
 
-.product-name {
-  font-size:18px;
-  font-weight:800;
-  margin-top:8px;
-}
-
-.product-description {
-  min-height:54px;
-  color:#999;
-  font-size:12px;
-  line-height:1.7;
-  margin-top:10px;
+.file-name {
+  font-size:17px;
+  font-weight:850;
+  margin-top:9px;
   overflow-wrap:anywhere;
 }
 
-.product-meta {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-top:15px;
+.file-description {
+  min-height:40px;
+  margin-top:10px;
+  color:#999;
+  font-size:11px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
 }
 
-.meta {
-  padding:6px 8px;
+.file-details {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:14px;
+}
+
+.file-details span {
+  padding:7px;
   border:1px solid #333;
   color:#aaa;
   font-size:9px;
 }
 
-.product-free {
-  margin-top:17px;
-  color:#ddd;
+.file-path {
+  color:#777;
   font-size:9px;
-  font-weight:900;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+  line-height:1.6;
 }
 
-.download-button {
+.file-free {
+  font-size:9px;
+  font-weight:900;
+  margin-top:15px;
+}
+
+.download-btn {
   display:flex;
-  width:100%;
-  min-height:43px;
-  align-items:center;
   justify-content:center;
+  align-items:center;
+  width:100%;
+  min-height:44px;
   margin-top:13px;
   background:white;
   color:black;
-  border:1px solid white;
   font-size:10px;
   font-weight:900;
+  border:0;
+  transition:.2s;
 }
 
-.download-button:hover { background:#ccc; }
+.download-btn:hover {
+  background:#ccc;
+}
 
-.status {
+.empty-state,
+.loading-state {
   grid-column:1/-1;
-  padding:25px;
+  padding:38px 20px;
   text-align:center;
   background:#111;
   border:1px dashed #444;
   color:#aaa;
+  font-size:12px;
+  line-height:1.8;
 }
+
+.loading-spinner {
+  width:25px;
+  height:25px;
+  margin:0 auto 13px;
+  border:2px solid #333;
+  border-top-color:white;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+/* ABOUT */
 
 .about-grid {
   display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
   margin-top:25px;
 }
 
 .about-card {
   padding:25px;
   background:#111;
-  border:1px solid var(--line);
+  border:1px solid #292929;
 }
 
 .about-card small {
   color:#777;
   font-size:10px;
+  font-weight:850;
 }
 
 .about-card h3 {
-  font-size:17px;
   margin:15px 0 9px;
+  font-size:18px;
 }
 
 .about-card p {
@@ -479,58 +619,23 @@ section { padding:82px 0; }
   line-height:1.8;
 }
 
-.steps {
-  display:grid;
-  gap:9px;
-  margin-top:24px;
-}
-
-.step {
-  display:flex;
-  gap:15px;
-  padding:18px;
-  background:#111;
-  border:1px solid var(--line);
-}
-
-.step-num {
-  width:30px;
-  height:30px;
-  flex:0 0 30px;
-  display:grid;
-  place-items:center;
-  background:white;
-  color:black;
-  font-size:11px;
-  font-weight:900;
-}
-
-.step h3 {
-  font-size:13px;
-  margin:2px 0 5px;
-}
-
-.step p {
-  color:#999;
-  font-size:11px;
-  line-height:1.7;
-}
+/* FOOTER */
 
 footer {
-  padding:32px 0;
-  border-top:1px solid var(--line);
+  padding:34px 0;
+  border-top:1px solid #292929;
 }
 
-.footer-inner {
+.footer-content {
   display:flex;
-  justify-content:space-between;
   align-items:center;
-  gap:18px;
+  justify-content:space-between;
+  gap:20px;
   flex-wrap:wrap;
 }
 
 .footer-brand {
-  font-size:13px;
+  font-size:14px;
   font-weight:900;
 }
 
@@ -542,19 +647,21 @@ footer {
 
 .footer-links {
   display:flex;
-  gap:17px;
+  gap:18px;
 }
 
 .footer-links a {
-  font-size:12px;
   color:#aaa;
+  font-size:11px;
 }
+
+/* MOBILE */
 
 @media(max-width:850px) {
   .hero-logo {
     width:220px;
     right:-35px;
-    opacity:.25;
+    opacity:.22;
   }
 
   .download-grid {
@@ -563,42 +670,75 @@ footer {
 }
 
 @media(max-width:650px) {
-  .wrap { width:calc(100% - 30px); }
-  .nav { height:68px; }
-  .brand img { width:42px;height:42px; }
-  .brand-name { font-size:13px; }
-  .nav-links { display:none; }
-  .nav-cta { padding:10px 11px;font-size:9px; }
-
-  .hero {
-    min-height:525px;
-    padding:78px 0 60px;
+  .container {
+    width:calc(100% - 30px);
   }
 
-  h1 {
-    font-size:clamp(42px,12vw,62px);
+  .navbar {
+    height:68px;
+  }
+
+  .brand img {
+    width:42px;
+    height:42px;
+  }
+
+  .brand h2 {
+    font-size:12px;
+  }
+
+  .nav-links {
+    display:none;
+  }
+
+  .nav-cta {
+    padding:10px;
+    font-size:9px;
+  }
+
+  .hero {
+    min-height:500px;
+  }
+
+  .hero-content {
+    padding:70px 0;
+  }
+
+  .hero h1 {
+    font-size:clamp(42px,11vw,65px);
     letter-spacing:-3px;
   }
 
-  .hero-copy { font-size:13px; }
+  .hero-description {
+    font-size:13px;
+  }
 
   .hero-logo {
-    width:160px;
-    right:-55px;
-    top:23%;
-    opacity:.17;
+    width:150px;
+    right:-50px;
+    top:20%;
+    opacity:.15;
   }
 
-  section { padding:62px 0; }
+  section {
+    padding:60px 0;
+  }
 
-  .trust { grid-template-columns:1fr; }
+  .stats {
+    grid-template-columns:1fr;
+  }
 
-  .trust article {
+  .stat {
     border-right:0;
-    border-bottom:1px solid var(--line);
+    border-bottom:1px solid #292929;
   }
 
-  .download-grid,.about-grid {
+  .stat:last-child {
+    border-bottom:0;
+  }
+
+  .download-grid,
+  .about-grid {
     grid-template-columns:1fr;
   }
 
@@ -607,7 +747,7 @@ footer {
     flex-direction:column;
   }
 
-  .footer-inner {
+  .footer-content {
     align-items:flex-start;
     flex-direction:column;
   }
@@ -615,6 +755,7 @@ footer {
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
+    scroll-behavior:auto!important;
     animation:none!important;
     transition:none!important;
   }
@@ -624,516 +765,481 @@ footer {
 
 <body>
 
-<div class="grid-bg"></div>
+<div class="background-grid"></div>
 
 <header>
-<div class="wrap nav">
+  <div class="container navbar">
 
-<a class="brand" href="#top">
-<img src="./zc-logo.jpg" alt="ZC logo">
-<span class="brand-name">ZYROX <span>CREATIONS</span></span>
-</a>
+    <a class="brand" href="#home">
+      <img src="./zc-logo.jpg" alt="Zyrox Creations Logo">
+      <h2>ZYROX <span>CREATIONS</span></h2>
+    </a>
 
-<nav class="nav-links">
-<a href="#downloads">Downloads</a>
-<a href="#about">About</a>
-<a href="#install">Installation</a>
-</nav>
+    <nav class="nav-links">
+      <a href="#library">Library</a>
+      <a href="#about">About</a>
+    </nav>
 
-<a class="nav-cta" href="#downloads">EXPLORE FILES ↗</a>
+    <a class="nav-cta" href="#library">EXPLORE FILES ↗</a>
 
-</div>
+  </div>
 </header>
 
-<main id="top">
+<main>
 
-<section class="hero">
-<div class="wrap">
+<!-- HERO -->
 
-<div class="hero-content">
+<section class="hero" id="home">
+  <div class="container">
 
-<div class="tag">
-<i></i>
-OFFICIAL CREATIONS PLATFORM
-</div>
+    <div class="hero-content">
 
-<h1>CREATE.<span>EXPLORE.</span>EXPERIENCE.</h1>
+      <div class="eyebrow">
+        <i></i>
+        OFFICIAL DIGITAL CREATIONS PLATFORM
+      </div>
 
-<p class="hero-copy">
-Welcome to ZYROX CREATIONS. Discover projects, useful tools and digital creations — made for players and creators.
-</p>
+      <h1>
+        CREATE.
+        <span>EXPLORE.</span>
+        EXPERIENCE.
+      </h1>
 
-<div class="hero-actions">
-<a class="btn primary" href="#downloads">EXPLORE DOWNLOADS ↗</a>
-<a class="btn secondary" href="#about">DISCOVER ZYROX</a>
-</div>
+      <p class="hero-description">
+        Welcome to ZYROX CREATIONS. Discover plugins, mods,
+        applications, tools, digital assets and more.
+        Everything available in one professional platform.
+      </p>
 
-</div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#library">
+          EXPLORE LIBRARY ↗
+        </a>
 
-<div class="hero-logo">
-<img src="./zc-logo.jpg" alt="Zyrox Creations emblem">
-</div>
+        <a class="btn btn-secondary" href="#about">
+          DISCOVER ZYROX
+        </a>
+      </div>
 
-</div>
+    </div>
+
+    <div class="hero-logo">
+      <img src="./zc-logo.jpg" alt="ZYROX CREATIONS">
+    </div>
+
+  </div>
 </section>
 
-<div class="wrap">
-<div class="trust">
+<!-- STATS -->
 
-<article>
-<strong>100% FREE</strong>
-<span>No purchase required</span>
-</article>
+<div class="container">
+  <div class="stats">
 
-<article>
-<strong>ORIGINAL PROJECTS</strong>
-<span>Tools, plugins and digital creations</span>
-</article>
+    <div class="stat">
+      <strong id="totalFiles">0 FILES</strong>
+      <p>Available downloads</p>
+    </div>
 
-<article>
-<strong>DIRECT DOWNLOADS</strong>
-<span>Easy access to available files</span>
-</article>
+    <div class="stat">
+      <strong id="totalCategories">0 CATEGORIES</strong>
+      <p>Automatically organized</p>
+    </div>
 
-</div>
-</div>
+    <div class="stat">
+      <strong>100% FREE</strong>
+      <p>No paid downloads</p>
+    </div>
 
-<section id="downloads">
-<div class="wrap">
-
-<div class="kicker">THE DOWNLOAD LIBRARY</div>
-<h2 class="section-title">Explore creations.</h2>
-
-<p class="section-copy">
-Browse the available files and download them for free. The library appears immediately and does not wait for the configuration file.
-</p>
-
-<div class="free-banner">
-<div>
-<strong>EVERY DOWNLOAD IS 100% FREE.</strong>
-<p>No premium downloads. No payment required. Just creations.</p>
-</div>
-<div class="free-stamp">FREE · ALWAYS</div>
+  </div>
 </div>
 
-<div class="toolbar">
+<!-- LIBRARY -->
 
-<input
-id="searchInput"
-class="search"
-type="search"
-placeholder="Search creations..."
-aria-label="Search creations"
->
+<section id="library">
+  <div class="container">
 
-<div id="filters" class="filters">
+    <div class="section-label">THE AUTOMATIC DOWNLOAD LIBRARY</div>
 
-<button class="filter active" data-category="All">ALL</button>
-<button class="filter" data-category="Plugins">PLUGINS</button>
-<button class="filter" data-category="Mods">MODS</button>
-<button class="filter" data-category="Tools">TOOLS</button>
+    <h2 class="section-title">Explore creations.</h2>
 
-</div>
-</div>
+    <p class="section-description">
+      Every supported file uploaded to the GitHub repository
+      is automatically detected, organized and displayed here.
+      No manual product registration required.
+    </p>
 
-<div id="downloadGrid" class="download-grid">
+    <div class="free-banner">
+      <div>
+        <strong>EVERY DOWNLOAD IS 100% FREE.</strong>
+        <p>Explore and download available digital creations.</p>
+      </div>
 
-<!-- Built-in fallback downloads -->
+      <div class="free-label">FREE · ALWAYS</div>
+    </div>
 
-<article class="download-card">
+    <!-- STATUS -->
 
-<div class="product-icon">◆</div>
-<div class="product-category">PLUGINS</div>
+    <div class="library-status">
 
-<h3 class="product-name">ZYROX Plugin</h3>
+      <div class="status-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting to GitHub...</span>
+      </div>
 
-<p class="product-description">
-ZYROX Minecraft plugin download.
-</p>
+      <button class="refresh-button" id="refreshButton">
+        ↻ REFRESH LIBRARY
+      </button>
 
-<div class="product-meta">
-<span class="meta">VERSION 1.0</span>
-<span class="meta">FREE DOWNLOAD</span>
-</div>
+    </div>
 
-<div class="product-free">100% FREE · NO PAYMENT</div>
+    <!-- SEARCH AND SORT -->
 
-<a class="download-button"
-href="./zyrox-shop.jar"
-download="zyrox-shop.jar">
-DOWNLOAD FREE ↓
-</a>
+    <div class="toolbar">
 
-</article>
+      <input
+        type="search"
+        id="searchInput"
+        class="search"
+        placeholder="Search files, extensions or categories..."
+        aria-label="Search downloads"
+      >
 
-<article class="download-card">
+      <select id="sortSelect" class="sort-select" aria-label="Sort files">
+        <option value="name">Name: A to Z</option>
+        <option value="name-desc">Name: Z to A</option>
+        <option value="largest">Largest first</option>
+        <option value="smallest">Smallest first</option>
+      </select>
 
-<div class="product-icon">◇</div>
-<div class="product-category">PLUGINS</div>
+    </div>
 
-<h3 class="product-name">ZYROX AFK</h3>
+    <!-- DYNAMIC CATEGORIES -->
 
-<p class="product-description">
-ZYROX AFK plugin download.
-</p>
+    <div class="filters" id="categoryFilters">
+      <button class="filter active" data-category="All">
+        ALL
+      </button>
+    </div>
 
-<div class="product-meta">
-<span class="meta">VERSION 1.0</span>
-<span class="meta">FREE DOWNLOAD</span>
-</div>
+    <div class="library-info">
+      <span id="resultCount">Preparing library...</span>
+      <span id="repositoryInfo">GitHub Repository</span>
+    </div>
 
-<div class="product-free">100% FREE · NO PAYMENT</div>
+    <!-- FILE CARDS -->
 
-<a class="download-button"
-href="./zyroxAfk.jar"
-download="zyroxAfk.jar">
-DOWNLOAD FREE ↓
-</a>
+    <div class="download-grid" id="downloadGrid">
 
-</article>
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        Connecting to your GitHub repository...
+      </div>
 
-</div>
+    </div>
 
-<p id="libraryNote" class="section-copy" role="status" style="margin-top:14px">
-Showing the built-in download list.
-</p>
+    <p class="section-description" id="errorMessage" role="status"></p>
 
-</div>
+  </div>
 </section>
+
+<!-- ABOUT -->
 
 <section id="about">
-<div class="wrap">
+  <div class="container">
 
-<div class="kicker">ABOUT THE PLATFORM</div>
-<h2 class="section-title">Made for creators.</h2>
+    <div class="section-label">ABOUT ZYROX</div>
 
-<p class="section-copy">
-ZYROX CREATIONS is a home for useful projects, tools and original digital creations.
-</p>
+    <h2 class="section-title">One platform. More possibilities.</h2>
 
-<div class="about-grid">
+    <p class="section-description">
+      ZYROX CREATIONS brings digital projects and downloadable
+      creations together in one organized library.
+    </p>
 
-<article class="about-card">
-<small>01 / OUR PURPOSE</small>
-<h3>Useful creations</h3>
-<p>
-Discover projects designed to add useful features and support your digital experience.
-</p>
-</article>
+    <div class="about-grid">
 
-<article class="about-card">
-<small>02 / OUR PROMISE</small>
-<h3>Free access</h3>
-<p>
-Downloads published on this website are offered free of charge. No paid membership is needed.
-</p>
-</article>
+      <article class="about-card">
+        <small>01 / AUTOMATIC ORGANIZATION</small>
+        <h3>Smart file detection</h3>
+        <p>
+          Files are classified using their extensions,
+          filenames and folder names.
+        </p>
+      </article>
 
-</div>
-</div>
-</section>
+      <article class="about-card">
+        <small>02 / FREE ACCESS</small>
+        <h3>Free downloads</h3>
+        <p>
+          All downloads published on this platform are
+          available without a payment requirement.
+        </p>
+      </article>
 
-<section id="install">
-<div class="wrap">
+      <article class="about-card">
+        <small>03 / EASY MANAGEMENT</small>
+        <h3>GitHub-powered library</h3>
+        <p>
+          Upload a file to your repository and refresh
+          the website to discover it.
+        </p>
+      </article>
 
-<div class="kicker">SIMPLE DOWNLOAD GUIDE</div>
-<h2 class="section-title">Get started.</h2>
+      <article class="about-card">
+        <small>04 / RESPONSIVE DESIGN</small>
+        <h3>Built for every screen</h3>
+        <p>
+          Browse the library from mobile phones,
+          tablets and desktop computers.
+        </p>
+      </article>
 
-<p class="section-copy">
-Follow these steps to download a file from the library.
-</p>
+    </div>
 
-<div class="steps">
-
-<div class="step">
-<div class="step-num">01</div>
-<div>
-<h3>Choose a creation</h3>
-<p>Browse the download library and select the file you need.</p>
-</div>
-</div>
-
-<div class="step">
-<div class="step-num">02</div>
-<div>
-<h3>Press download</h3>
-<p>Use the download button on the selected creation card.</p>
-</div>
-</div>
-
-<div class="step">
-<div class="step-num">03</div>
-<div>
-<h3>Install it</h3>
-<p>Follow the instructions for that specific project.</p>
-</div>
-</div>
-
-</div>
-</div>
+  </div>
 </section>
 
 </main>
 
 <footer>
-<div class="wrap footer-inner">
+  <div class="container footer-content">
 
-<div>
-<div class="footer-brand">ZYROX CREATIONS</div>
-<div class="footer-copy">
-© <span id="year"></span> ZYROX CREATIONS. All rights reserved.
-</div>
-</div>
+    <div>
+      <div class="footer-brand">ZYROX CREATIONS</div>
+      <div class="footer-copy">
+        © <span id="year"></span> ZYROX CREATIONS. All rights reserved.
+      </div>
+    </div>
 
-<div class="footer-links">
-<a href="#downloads">Downloads</a>
-<a href="#about">About</a>
-<a href="#install">Help</a>
-</div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#library">Library</a>
+      <a href="#about">About</a>
+    </div>
 
-</div>
+  </div>
 </footer>
 
 <script>
 'use strict';
 
-const FALLBACK_ITEMS = [
-{
-id:'zyrox-plugin',
-name:'ZYROX Plugin',
-category:'Plugins',
-version:'1.0',
-icon:'◆',
-description:'ZYROX Minecraft plugin download.',
-file:'zyrox-shop.jar',
-url:'./zyrox-shop.jar'
-},
-{
-id:'zyrox-afk',
-name:'ZYROX AFK',
-category:'Plugins',
-version:'1.0',
-icon:'◇',
-description:'ZYROX AFK plugin download.',
-file:'zyroxAfk.jar',
-url:'./zyroxAfk.jar'
-}
-];
+/* =========================================
+   ZYROX CREATIONS AUTOMATIC FILE LIBRARY
+========================================= */
+
+const CONFIG_PATH = './config.json';
 
 const grid = document.getElementById('downloadGrid');
-const search = document.getElementById('searchInput');
-const filters = document.getElementById('filters');
-const note = document.getElementById('libraryNote');
+const searchInput = document.getElementById('searchInput');
+const categoryFilters = document.getElementById('categoryFilters');
+const sortSelect = document.getElementById('sortSelect');
 
-let items = FALLBACK_ITEMS.slice();
-let category = 'All';
+const statusText = document.getElementById('statusText');
+const statusDot = document.getElementById('statusDot');
 
-document.getElementById('year').textContent =
-new Date().getFullYear();
+const totalFiles = document.getElementById('totalFiles');
+const totalCategories = document.getElementById('totalCategories');
 
-function escapeHTML(value) {
-return String(value).replace(/[&<>"']/g, char => ({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[char]));
-}
+const resultCount = document.getElementById('resultCount');
+const repositoryInfo = document.getElementById('repositoryInfo');
+const errorMessage = document.getElementById('errorMessage');
 
-function safeDownloadURL(value) {
-if (typeof value !== 'string' || !value.trim()) {
-return '';
-}
+let files = [];
+let selectedCategory = 'All';
+let currentConfig = null;
+let loading = false;
 
-const url = value.trim();
+/* =========================================
+   FILE TYPE DATABASE
+========================================= */
 
-if (url.startsWith('./') && !url.startsWith('../')) {
-return url;
-}
+const TYPE_DATABASE = {
 
-if (url.startsWith('https://')) {
-return url;
-}
+  /* PLUGINS */
+  jar: {
+    category:'Java Applications',
+    icon:'☕'
+  },
 
-return '';
-}
+  /* ANDROID */
+  apk: {
+    category:'Android Applications',
+    icon:'📱'
+  },
 
-function render() {
+  aab: {
+    category:'Android Applications',
+    icon:'📱'
+  },
 
-const query = search.value.trim().toLowerCase();
+  /* WINDOWS */
+  exe: {
+    category:'Windows Applications',
+    icon:'🖥️'
+  },
 
-const shown = items.filter(item => {
+  msi: {
+    category:'Windows Applications',
+    icon:'🖥️'
+  },
 
-const matchesCategory =
-category === 'All' || item.category === category;
+  dll: {
+    category:'Windows System Files',
+    icon:'⚙️'
+  },
 
-const searchable = [
-item.name,
-item.category,
-item.description,
-item.version,
-item.file
-].join(' ').toLowerCase();
+  /* APPLE */
+  dmg: {
+    category:'macOS Applications',
+    icon:'💻'
+  },
 
-return matchesCategory && searchable.includes(query);
+  pkg: {
+    category:'macOS Applications',
+    icon:'💻'
+  },
 
-});
+  /* LINUX */
+  deb: {
+    category:'Linux Applications',
+    icon:'🐧'
+  },
 
-if (!shown.length) {
-grid.innerHTML =
-'<div class="status">No matching creations found. Try another search or category.</div>';
-return;
-}
+  rpm: {
+    category:'Linux Applications',
+    icon:'🐧'
+  },
 
-grid.innerHTML = shown.map(item => {
+  appimage: {
+    category:'Linux Applications',
+    icon:'🐧'
+  },
 
-const name = item.name || 'Untitled creation';
-const cat = item.category || 'Other';
-const desc = item.description || 'No description available.';
-const version = item.version || 'Latest';
-const icon = item.icon || '◆';
-const file = item.file || '';
+  /* ARCHIVES */
+  zip: {
+    category:'Archives & Packages',
+    icon:'📦'
+  },
 
-const url = safeDownloadURL(item.url);
+  rar: {
+    category:'Archives & Packages',
+    icon:'📦'
+  },
 
-const button = url
-? `<a class="download-button"
-href="${escapeHTML(url)}"
-download="${escapeHTML(file || name)}">
-DOWNLOAD FREE ↓
-</a>`
-: '<span class="download-button">FILE NOT CONFIGURED</span>';
+  '7z': {
+    category:'Archives & Packages',
+    icon:'📦'
+  },
 
-return `
-<article class="download-card">
+  tar: {
+    category:'Archives & Packages',
+    icon:'📦'
+  },
 
-<div class="product-icon">${escapeHTML(icon)}</div>
+  gz: {
+    category:'Archives & Packages',
+    icon:'📦'
+  },
 
-<div class="product-category">
-${escapeHTML(cat)}
-</div>
+  /* IMAGES */
+  png: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-<h3 class="product-name">
-${escapeHTML(name)}
-</h3>
+  jpg: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-<p class="product-description">
-${escapeHTML(desc)}
-</p>
+  jpeg: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-<div class="product-meta">
-<span class="meta">VERSION ${escapeHTML(version)}</span>
-<span class="meta">FREE DOWNLOAD</span>
-</div>
+  webp: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-<div class="product-free">
-100% FREE · NO PAYMENT
-</div>
+  gif: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-${button}
+  svg: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-</article>
-`;
+  bmp: {
+    category:'Images & Textures',
+    icon:'🖼️'
+  },
 
-}).join('');
+  psd: {
+    category:'Design Files',
+    icon:'🎨'
+  },
 
-}
+  /* 3D MODELS */
+  obj: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-search.addEventListener('input', render);
+  fbx: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-filters.addEventListener('click', event => {
+  glb: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-const button = event.target.closest('button[data-category]');
+  gltf: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-if (!button) return;
+  stl: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-category = button.dataset.category;
+  blend: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-filters.querySelectorAll('button').forEach(element => {
-element.classList.toggle('active', element === button);
-});
+  dae: {
+    category:'3D Models & Assets',
+    icon:'🧊'
+  },
 
-render();
+  /* AUDIO */
+  mp3: {
+    category:'Audio & Music',
+    icon:'🎵'
+  },
 
-});
+  wav: {
+    category:'Audio & Music',
+    icon:'🎵'
+  },
 
-// Show files immediately.
-render();
+  ogg: {
+    category:'Audio & Music',
+    icon:'🎵'
+  },
 
-// Load optional configuration without blocking downloads.
-async function loadConfig() {
+  flac: {
+    category:'Audio & Music',
+    icon:'🎵'
+  },
 
-try {
-
-const controller = new AbortController();
-
-const timeout = setTimeout(
-() => controller.abort(),
-5000
-);
-
-const response = await fetch('./config.json', {
-cache:'no-store',
-signal:controller.signal
-});
-
-clearTimeout(timeout);
-
-if (!response.ok) {
-throw new Error('Configuration file unavailable');
-}
-
-const config = await response.json();
-
-if (!Array.isArray(config.items) || !config.items.length) {
-throw new Error('Invalid configuration');
-}
-
-const validItems = config.items
-.filter(item =>
-item &&
-typeof item.name === 'string' &&
-typeof item.url === 'string'
-)
-.map(item => ({
-id:item.id || item.name,
-name:item.name,
-category:item.category || 'Other',
-version:item.version || 'Latest',
-icon:item.icon || '◆',
-description:item.description || 'No description available.',
-file:item.file || '',
-url:safeDownloadURL(item.url)
-}));
-
-if (!validItems.length) {
-throw new Error('No valid download entries');
-}
-
-items = validItems;
-
-render();
-
-note.textContent = 'Download list loaded from config.json.';
-
-} catch(error) {
-
-note.textContent =
-'Using the built-in download list.';
-
-console.info(
-'ZYROX config fallback:',
-error.message
-);
-
-}
-
-}
-
-loadConfig();
-</script>
-
-</body>
-  </html>
+  m4a: {
+    category:'Audio & Music',
+    icon:'🎵'
   

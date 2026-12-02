@@ -9,7 +9,6 @@
   "settings": {
     "automatic_detection": true,
     "show_file_size": true,
-    "show_upload_date": true,
     "free_downloads": true
   },
   "ignored_files": [

@@ -906,22 +906,22 @@ footer {
     </div>
 
     <div class="library-info">
-      <span id="resultCount">Loading library...</span>
-      <span id="repositoryInfo">GitHub Repository</span>
+      <span id="resultCount">Library is ready to display files</span>
+      <span id="repositoryInfo">Manual config.json library</span>
     </div>
 
     <!-- FILE CARDS -->
 
     <div class="download-grid" id="downloadGrid">
 
-      <div class="loading-state">
-        <div class="loading-spinner"></div>
-        Loading your download library...
+      <div class="empty-state">
+        Your download library will appear here.
       </div>
 
     </div>
 
     <p class="section-description" id="errorMessage" role="status"></p>
+    <noscript><p class="section-description">Please enable JavaScript to load the download library.</p></noscript>
 
   </div>
 </section>
@@ -1001,7 +1001,7 @@ footer {
 /* ZYROX CREATIONS — MANUAL CONFIG DOWNLOAD LIBRARY
    Add or edit entries in config.json. No GitHub repository scanning is used. */
 
-const CONFIG_PATH = './config.json';
+const CONFIG_PATH = new URL('./config.json', document.baseURI).toString();
 const $ = id => document.getElementById(id);
 
 const grid = $('downloadGrid');
@@ -1101,9 +1101,4 @@ function makeDownloadURL(item, config) {
   }
 
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-  return `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encodedPath}`;
-}
-
-function normalizeFiles(config) {
-  if (!config || !Array.isArray(config.files)) {
-    throw new Error('config.json must contai
+  return `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encoded

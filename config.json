@@ -1,33 +1,20 @@
 
 {
-  "site": {
-    "name": "ZYROX CREATIONS",
-    "package": "zyrox.shop.net",
-    "tagline": "Create. Explore. Experience.",
-    "description": "100% free Minecraft plugins, mods and digital creations.",
-    "version": "2.0.0",
-    "free": true
+  "github": {
+    "owner": "gameyt312-cloud",
+    "repository": "Zyrox-creations",
+    "branch": "main",
+    "scan_subfolders": true
   },
-  "items": [
-    {
-      "id": "zyrox-plugin",
-      "name": "ZYROX Plugin",
-      "category": "Plugins",
-      "version": "1.0",
-      "icon": "◆",
-      "file": "zyrox-shop.jar",
-      "url": "./zyrox-shop.jar",
-      "description": "ZYROX Minecraft plugin download."
-    },
-    {
-      "id": "zyrox-afk",
-      "name": "ZYROX AFK",
-      "category": "Plugins",
-      "version": "1.0",
-      "icon": "◇",
-      "file": "zyroxAfk.jar",
-      "url": "./zyroxAfk.jar",
-      "description": "ZYROX AFK plugin download."
-    }
+  "settings": {
+    "automatic_detection": true,
+    "show_file_size": true,
+    "show_upload_date": true,
+    "free_downloads": true
+  },
+  "ignored_files": [
+    "index.html",
+    "config.json",
+    "zc-logo.jpg"
   ]
 }

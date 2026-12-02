@@ -1,61 +1,33 @@
 
 {
   "site": {
-    "name": "zyrox-creations",
-    "package": "zyrox-creations.vercel.app",
-    "tagline": "Your next Minecraft upgrade starts here.",
-    "description": "Discover and download Zyrox Minecraft mods and plugins.",
-    "version": "1.0.0",
-    "accent": "#65f5a5",
-    "background": "#080d12",
-    "discord": "https://discord.com",
-    "footer": "© {year} zyrox shop. All rights reserved."
+    "name": "ZYROX CREATIONS",
+    "package": "zyrox.shop.net",
+    "tagline": "Create. Explore. Experience.",
+    "description": "100% free Minecraft plugins, mods and digital creations.",
+    "version": "2.0.0",
+    "free": true
   },
   "items": [
     {
-      "id": "zyrox-shop",
-      "name": "Zyrox Shop",
+      "id": "zyrox-plugin",
+      "name": "ZYROX Plugin",
       "category": "Plugins",
       "version": "1.0",
-      "size": "JAR",
-      "icon": "🛒",
+      "icon": "◆",
       "file": "zyrox-shop.jar",
       "url": "./zyrox-shop.jar",
-      "description": "The official Zyrox Shop plugin."
+      "description": "ZYROX Minecraft plugin download."
     },
     {
       "id": "zyrox-afk",
-      "name": "Zyrox AFK",
+      "name": "ZYROX AFK",
       "category": "Plugins",
       "version": "1.0",
-      "size": "JAR",
-      "icon": "🌿",
+      "icon": "◇",
       "file": "zyroxAfk.jar",
       "url": "./zyroxAfk.jar",
-      "description": "The Zyrox AFK plugin."
-    }
-  ],
-  "categories": [
-    "All",
-    "Plugins",
-    "Mods",
-    "Tools"
-  ],
-  "features": [
-    {
-      "icon": "⚡",
-      "title": "Fast Downloads",
-      "description": "A simple and smooth download experience."
-    },
-    {
-      "icon": "🧊",
-      "title": "Free",
-      "description": "Download any premium mods, plugins for free"
-    },
-    {
-      "icon": "🔒",
-      "title": "Direct Files",
-      "description": "Download files directly from the website."
+      "description": "ZYROX AFK plugin download."
     }
   ]
 }

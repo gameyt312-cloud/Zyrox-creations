@@ -10,10 +10,4 @@
     "automatic_detection": true,
     "show_file_size": true,
     "free_downloads": true
-  },
-  "ignored_files": [
-    "index.html",
-    "config.json",
-    "zc-logo.jpg"
-  ]
 }

@@ -1,130 +1,61 @@
+
 {
   "site": {
-    "name": "zyrox creations",
-    "logo": "",
-    "tagline": "Mods, plugins and for your Minecraft world. Pick one and download.",
-    "footer": "© {year} {name}. Not affiliated with Mojang or Microsoft.",
-    "accent": "#f2b134",
-    "bg": "#151a2e",
-    "anim": true,
-    "particles": true,
-    "particleColors": [
-      "#5fa8ff",
-      "#6bd36b"
-    ],
-    "particleSpeed": 1,
-    "headingFont": "Silkscreen",
-    "bodyFont": "Rubik",
-    "adminPanel": true,
-    "passcode": ""
+    "name": "zyrox-creations",
+    "package": "zyrox-creations.vercel.app",
+    "tagline": "Your next Minecraft upgrade starts here.",
+    "description": "Discover and download Zyrox Minecraft mods and plugins.",
+    "version": "1.0.0",
+    "accent": "#65f5a5",
+    "background": "#080d12",
+    "discord": "https://discord.com",
+    "footer": "© {year} zyrox shop. All rights reserved."
   },
-  "text": {
-    "navDownloads": "Downloads",
-    "navInstall": "How to install",
-    "btnBrowse": "Browse downloads",
-    "btnInstall": "How to install",
-    "statFiles": "files",
-    "statCats": "categories",
-    "statDl": "downloads on this device",
-    "downloadsTitle": "Downloads",
-    "downloadsSub": "Mods, plugins, apps and more. Pick a category or search.",
-    "searchPlaceholder": "Search downloads",
-    "allLabel": "All",
-    "downloadBtn": "Download",
-    "preparing": "Preparing…",
-    "done": "Downloaded ✓",
-    "countLabel": "downloads here",
-    "empty": "Nothing found. Try another search or category.",
-    "noLink": "No file linked yet. Add a link in config.json.",
-    "installTitle": "How to install",
-    "installSub": "Three steps for most files."
-  },
-  "steps": [
-    {
-      "title": "Download",
-      "text": "Press the download button on the file you want. Check the version matches your game."
-    },
-    {
-      "title": "Move the file",
-      "text": "Mods go in the mods folder, plugins in plugins, apps run with their installer."
-    },
-    {
-      "title": "Start Minecraft",
-      "text": "Launch the game or server. Your new files load on start."
-    }
-  ],
-  "links": [
-    {
-      "label": "Discord",
-      "url": "https://discord.com"
-    }
-  ],
   "items": [
     {
-      "id": "a1",
-      "name": "Starter Guide (demo file)",
-      "cat": "Other",
-      "ver": "1.0",
-      "size": "1 KB",
-      "icon": "📖",
-      "file": "starter-guide.txt",
-      "url": "data:text/plain;charset=utf-8,Downloads%20work!%20Edit%20config.json%20to%20link%20your%20own%20files.",
-      "desc": "A tiny demo file so you can test that downloads work."
+      "id": "zyrox-shop",
+      "name": "Zyrox Shop",
+      "category": "Plugins",
+      "version": "1.0",
+      "size": "JAR",
+      "icon": "🛒",
+      "file": "zyrox-shop.jar",
+      "url": "./zyrox-shop.jar",
+      "description": "The official Zyrox Shop plugin."
     },
     {
-      "id": "a2",
-      "name": "Dragon Tools Mod",
-      "cat": "Mods",
-      "ver": "1.21",
-      "size": "4 MB",
-      "icon": "🐉",
-      "file": "",
-      "url": "",
-      "desc": "Put your file link in config.json. Powerful dragon-forged tools."
+      "id": "zyrox-afk",
+      "name": "Zyrox AFK",
+      "category": "Plugins",
+      "version": "1.0",
+      "size": "JAR",
+      "icon": "🌿",
+      "file": "zyroxAfk.jar",
+      "url": "./zyroxAfk.jar",
+      "description": "The Zyrox AFK plugin."
+    }
+  ],
+  "categories": [
+    "All",
+    "Plugins",
+    "Mods",
+    "Tools"
+  ],
+  "features": [
+    {
+      "icon": "⚡",
+      "title": "Fast Downloads",
+      "description": "A simple and smooth download experience."
     },
     {
-      "id": "a3",
-      "name": "Better Caves",
-      "cat": "Mods",
-      "ver": "1.20.4",
-      "size": "7 MB",
-      "icon": "⛏",
-      "file": "",
-      "url": "",
-      "desc": "Bigger caves, glowing crystals and new ore veins."
+      "icon": "🧊",
+      "title": "Free",
+      "description": "Download any premium mods, plugins for free"
     },
     {
-      "id": "a4",
-      "name": "EasyHome Plugin",
-      "cat": "Plugins",
-      "ver": "Paper 1.21",
-      "size": "310 KB",
-      "icon": "🏠",
-      "file": "",
-      "url": "",
-      "desc": "Players set homes and teleport with simple commands."
-    },
-    {
-      "id": "a5",
-      "name": "Server Launcher",
-      "cat": "Apps",
-      "ver": "2.3",
-      "size": "58 MB",
-      "icon": "🚀",
-      "file": "",
-      "url": "",
-      "desc": "Start and manage your server from one window."
-    },
-    {
-      "id": "a6",
-      "name": "HD Texture Pack",
-      "cat": "Other",
-      "ver": "1.21",
-      "size": "92 MB",
-      "icon": "🎨",
-      "file": "",
-      "url": "",
-      "desc": "Sharp 128x textures with soft lighting."
+      "icon": "🔒",
+      "title": "Direct Files",
+      "description": "Download files directly from the website."
     }
   ]
 }

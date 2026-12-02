@@ -906,22 +906,22 @@ footer {
     </div>
 
     <div class="library-info">
-      <span id="resultCount">Library is ready to display files</span>
-      <span id="repositoryInfo">Manual config.json library</span>
+      <span id="resultCount">Loading library...</span>
+      <span id="repositoryInfo">GitHub Repository</span>
     </div>
 
     <!-- FILE CARDS -->
 
     <div class="download-grid" id="downloadGrid">
 
-      <div class="empty-state">
-        Your download library will appear here.
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        Loading your download library...
       </div>
 
     </div>
 
     <p class="section-description" id="errorMessage" role="status"></p>
-    <noscript><p class="section-description">Please enable JavaScript to load the download library.</p></noscript>
 
   </div>
 </section>
@@ -998,10 +998,13 @@ footer {
 <script>
 'use strict';
 
-/* ZYROX CREATIONS — MANUAL CONFIG DOWNLOAD LIBRARY
-   Add or edit entries in config.json. No GitHub repository scanning is used. */
+/*
+  ZYROX CREATIONS — MANUAL DOWNLOAD LIBRARY
+  Edit config.json to add, remove, or organize downloads.
+  This website does NOT scan the GitHub repository.
+*/
 
-const CONFIG_PATH = new URL('./config.json', document.baseURI).toString();
+const CONFIG_URL = './config.json';
 const $ = id => document.getElementById(id);
 
 const grid = $('downloadGrid');
@@ -1021,55 +1024,35 @@ let selectedCategory = 'All';
 
 $('year').textContent = new Date().getFullYear();
 
-const TYPE_DATABASE = {
-  jar:{category:'Java Applications',icon:'☕'},
-  apk:{category:'Android Applications',icon:'📱'},
-  aab:{category:'Android Applications',icon:'📱'},
-  exe:{category:'Windows Applications',icon:'🖥️'},
-  msi:{category:'Windows Applications',icon:'🖥️'},
-  dmg:{category:'macOS Applications',icon:'💻'},
-  deb:{category:'Linux Applications',icon:'🐧'},
-  zip:{category:'Archives & Packages',icon:'📦'},
-  rar:{category:'Archives & Packages',icon:'📦'},
-  '7z':{category:'Archives & Packages',icon:'📦'},
-  mrpack:{category:'Minecraft Modpacks',icon:'🧱'},
-  png:{category:'Images & Textures',icon:'🖼️'},
-  jpg:{category:'Images & Textures',icon:'🖼️'},
-  jpeg:{category:'Images & Textures',icon:'🖼️'},
-  webp:{category:'Images & Textures',icon:'🖼️'},
-  gif:{category:'Images & Textures',icon:'🖼️'},
-  pdf:{category:'Documents',icon:'📄'},
-  docx:{category:'Documents',icon:'📝'},
-  txt:{category:'Documents',icon:'📄'},
-  mp3:{category:'Audio & Music',icon:'🎵'},
-  wav:{category:'Audio & Music',icon:'🎵'},
-  mp4:{category:'Videos',icon:'🎬'},
-  webm:{category:'Videos',icon:'🎬'},
-  obj:{category:'3D Models & Assets',icon:'🧊'},
-  fbx:{category:'3D Models & Assets',icon:'🧊'},
-  glb:{category:'3D Models & Assets',icon:'🧊'},
-  json:{category:'Data & Configuration',icon:'⚙️'}
-};
-
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[ch]);
 }
 
 function getExtension(path) {
-  const filename = String(path).split('/').pop() || '';
+  const filename = String(path || '').split('/').pop() || '';
   const dot = filename.lastIndexOf('.');
   return dot > 0 ? filename.slice(dot + 1).toLowerCase() : '';
 }
 
+function iconFor(path) {
+  const icons = {
+    jar:'☕', apk:'📱', aab:'📱', zip:'📦', rar:'📦', '7z':'📦',
+    mrpack:'🧱', png:'🖼️', jpg:'🖼️', jpeg:'🖼️', webp:'🖼️',
+    gif:'🖼️', pdf:'📄', docx:'📝', txt:'📄', mp3:'🎵', wav:'🎵',
+    mp4:'🎬', webm:'🎬', obj:'🧊', fbx:'🧊', glb:'🧊', json:'⚙️',
+    exe:'🖥️', msi:'🖥️', dmg:'💻'
+  };
+  return icons[getExtension(path)] || '📁';
+}
+
 function formatSize(bytes) {
-  const number = Number(bytes);
-  if (!Number.isFinite(number) || number < 0) return 'SIZE UNKNOWN';
-  if (number === 0) return 'SIZE NOT SET';
-  if (number < 1024) return `${number} B`;
-  const units = ['KB','MB','GB','TB'];
-  let value = number / 1024, index = 0;
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return 'SIZE NOT SET';
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = n / 1024, index = 0;
   while (value >= 1024 && index < units.length - 1) {
     value /= 1024;
     index++;
@@ -1077,28 +1060,54 @@ function formatSize(bytes) {
   return `${value.toFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units[index]}`;
 }
 
-function setStatus(message, state='') {
+function setStatus(message, state = '') {
   statusText.textContent = message;
   statusDot.className = `status-dot${state ? ' ' + state : ''}`;
 }
 
-function makeDownloadURL(item, config) {
-  if (typeof item.url === 'string' && /^https:\/\/\S+$/i.test(item.url.trim())) {
-    return item.url.trim();
+function makeDownloadURL(item, repository) {
+  // An optional direct URL can be used instead of a file in this repository.
+  if (item.url) {
+    let external;
+    try { external = new URL(String(item.url)); }
+    catch { throw new Error(`Invalid download URL for "${item.name}".`); }
+    if (external.protocol !== 'https:') {
+      throw new Error(`Download URL for "${item.name}" must use HTTPS.`);
+    }
+    return external.href;
   }
 
-  const path = String(item.path || '').trim().replace(/^\/+/, '');
+  const path = String(item.path || item.filename || '').trim().replace(/^\/+/, '');
   if (!path || path.split('/').some(part => !part || part === '.' || part === '..')) {
-    throw new Error(`Invalid file path for "${item.name || 'unnamed file'}".`);
+    throw new Error(`Invalid path for "${item.name || 'unnamed file'}".`);
   }
 
-  const owner = String(config.repository?.owner || 'gameyt312-cloud');
-  const repo = String(config.repository?.name || 'Zyrox-creations');
-  const branch = String(config.repository?.branch || 'main');
+  const owner = String(repository.owner || '').trim();
+  const repo = String(repository.name || '').trim();
+  const branch = String(repository.branch || 'main').trim();
 
-  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo) || !/^[\w./-]+$/.test(branch)) {
-    throw new Error('The repository owner, name or branch in config.json is invalid.');
+  if (!owner || !repo || !branch) {
+    throw new Error('config.json must include repository.owner, repository.name and repository.branch.');
   }
 
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-  return `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encoded
+  const encodedBranch = branch.split('/').map(encodeURIComponent).join('/');
+  return `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodedBranch}/${encodedPath}`;
+}
+
+function normalizeConfig(config) {
+  if (!config || typeof config !== 'object' || !config.repository ||
+      !Array.isArray(config.files)) {
+    throw new Error('Invalid config.json. It must contain "repository" and a "files" array.');
+  }
+
+  const normalized = config.files.map((item, index) => {
+    if (!item || typeof item !== 'object') {
+      throw new Error(`Download entry ${index + 1} is not a valid object.`);
+    }
+
+    const path = String(item.path || item.filename || '').trim();
+    const filename = String(item.filename || path.split('/').pop() || '').trim();
+    const name = String(item.name || filename || '').trim();
+    const category = String(item.category || '').trim();
+    const description = String(item.description || '').trim

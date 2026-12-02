@@ -830,7 +830,7 @@ footer {
 
     <div class="stat">
       <strong id="totalCategories">0 CATEGORIES</strong>
-      <p>Automatically organized</p>
+      <p>Manually organized</p>
     </div>
 
     <div class="stat">
@@ -846,14 +846,13 @@ footer {
 <section id="library">
   <div class="container">
 
-    <div class="section-label">THE AUTOMATIC DOWNLOAD LIBRARY</div>
+    <div class="section-label">THE DOWNLOAD LIBRARY</div>
 
     <h2 class="section-title">Explore creations.</h2>
 
     <p class="section-description">
-      Every supported file uploaded to the GitHub repository
-      is automatically detected, organized and displayed here.
-      No manual product registration required.
+      Browse digital creations published by ZYROX CREATIONS.
+      Every file shown here is added manually through config.json.
     </p>
 
     <div class="free-banner">
@@ -871,7 +870,7 @@ footer {
 
       <div class="status-left">
         <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">Connecting to GitHub...</span>
+        <span id="statusText">Loading library configuration...</span>
       </div>
 
 
@@ -907,7 +906,7 @@ footer {
     </div>
 
     <div class="library-info">
-      <span id="resultCount">Preparing library...</span>
+      <span id="resultCount">Loading library...</span>
       <span id="repositoryInfo">GitHub Repository</span>
     </div>
 
@@ -917,7 +916,7 @@ footer {
 
       <div class="loading-state">
         <div class="loading-spinner"></div>
-        Connecting to your GitHub repository...
+        Loading your download library...
       </div>
 
     </div>
@@ -997,115 +996,114 @@ footer {
 </footer>
 
 <script>
-
 'use strict';
 
-/* ZYROX CREATIONS — resilient public GitHub library */
-(() => {
-  const OWNER = 'gameyt312-cloud';
-  const REPO = 'Zyrox-creations';
-  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-  const $ = id => document.getElementById(id);
+/* ZYROX CREATIONS — MANUAL CONFIG DOWNLOAD LIBRARY
+   Add or edit entries in config.json. No GitHub repository scanning is used. */
 
-  const grid = $('downloadGrid');
-  const search = $('searchInput');
-  const filters = $('categoryFilters');
-  const sort = $('sortSelect');
-  const status = $('statusText');
-  const dot = $('statusDot');
-  const resultCount = $('resultCount');
-  const totalFiles = $('totalFiles');
-  const totalCategories = $('totalCategories');
-  const repositoryInfo = $('repositoryInfo');
-  const errorMessage = $('errorMessage');
+const CONFIG_PATH = './config.json';
+const $ = id => document.getElementById(id);
 
-  let files = [];
-  let activeCategory = 'All';
+const grid = $('downloadGrid');
+const searchInput = $('searchInput');
+const categoryFilters = $('categoryFilters');
+const sortSelect = $('sortSelect');
+const statusText = $('statusText');
+const statusDot = $('statusDot');
+const totalFiles = $('totalFiles');
+const totalCategories = $('totalCategories');
+const resultCount = $('resultCount');
+const repositoryInfo = $('repositoryInfo');
+const errorMessage = $('errorMessage');
 
-  const TYPES = {
-    jar:['Minecraft & Java Files','☕'], apk:['Android Applications','📱'],
-    zip:['Archives & Packages','📦'], rar:['Archives & Packages','📦'],
-    '7z':['Archives & Packages','📦'], mrpack:['Minecraft Modpacks','🧱'],
-    png:['Images & Textures','🖼️'], jpg:['Images & Textures','🖼️'],
-    jpeg:['Images & Textures','🖼️'], webp:['Images & Textures','🖼️'],
-    gif:['Images & Textures','🖼️'], svg:['Images & Textures','🖼️'],
-    mp3:['Audio & Music','🎵'], wav:['Audio & Music','🎵'],
-    mp4:['Videos','🎬'], webm:['Videos','🎬'],
-    pdf:['Documents','📄'], docx:['Documents','📝'], txt:['Documents','📄'],
-    json:['Data & Configuration','⚙️'], xml:['Data & Configuration','⚙️'],
-    fbx:['3D Models & Assets','🧊'], obj:['3D Models & Assets','🧊'],
-    glb:['3D Models & Assets','🧊'], gltf:['3D Models & Assets','🧊'],
-    mcworld:['Minecraft Worlds','🧱'], mcpack:['Minecraft Resources','🧱'],
-    mcaddon:['Minecraft Add-ons','🧱']
-  };
+let files = [];
+let selectedCategory = 'All';
 
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, c => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    })[c]);
+$('year').textContent = new Date().getFullYear();
+
+const TYPE_DATABASE = {
+  jar:{category:'Java Applications',icon:'☕'},
+  apk:{category:'Android Applications',icon:'📱'},
+  aab:{category:'Android Applications',icon:'📱'},
+  exe:{category:'Windows Applications',icon:'🖥️'},
+  msi:{category:'Windows Applications',icon:'🖥️'},
+  dmg:{category:'macOS Applications',icon:'💻'},
+  deb:{category:'Linux Applications',icon:'🐧'},
+  zip:{category:'Archives & Packages',icon:'📦'},
+  rar:{category:'Archives & Packages',icon:'📦'},
+  '7z':{category:'Archives & Packages',icon:'📦'},
+  mrpack:{category:'Minecraft Modpacks',icon:'🧱'},
+  png:{category:'Images & Textures',icon:'🖼️'},
+  jpg:{category:'Images & Textures',icon:'🖼️'},
+  jpeg:{category:'Images & Textures',icon:'🖼️'},
+  webp:{category:'Images & Textures',icon:'🖼️'},
+  gif:{category:'Images & Textures',icon:'🖼️'},
+  pdf:{category:'Documents',icon:'📄'},
+  docx:{category:'Documents',icon:'📝'},
+  txt:{category:'Documents',icon:'📄'},
+  mp3:{category:'Audio & Music',icon:'🎵'},
+  wav:{category:'Audio & Music',icon:'🎵'},
+  mp4:{category:'Videos',icon:'🎬'},
+  webm:{category:'Videos',icon:'🎬'},
+  obj:{category:'3D Models & Assets',icon:'🧊'},
+  fbx:{category:'3D Models & Assets',icon:'🧊'},
+  glb:{category:'3D Models & Assets',icon:'🧊'},
+  json:{category:'Data & Configuration',icon:'⚙️'}
+};
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+
+function getExtension(path) {
+  const filename = String(path).split('/').pop() || '';
+  const dot = filename.lastIndexOf('.');
+  return dot > 0 ? filename.slice(dot + 1).toLowerCase() : '';
+}
+
+function formatSize(bytes) {
+  const number = Number(bytes);
+  if (!Number.isFinite(number) || number < 0) return 'SIZE UNKNOWN';
+  if (number === 0) return 'SIZE NOT SET';
+  if (number < 1024) return `${number} B`;
+  const units = ['KB','MB','GB','TB'];
+  let value = number / 1024, index = 0;
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index++;
+  }
+  return `${value.toFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units[index]}`;
+}
+
+function setStatus(message, state='') {
+  statusText.textContent = message;
+  statusDot.className = `status-dot${state ? ' ' + state : ''}`;
+}
+
+function makeDownloadURL(item, config) {
+  if (typeof item.url === 'string' && /^https:\/\/\S+$/i.test(item.url.trim())) {
+    return item.url.trim();
   }
 
-  function setStatus(message, state='') {
-    if (status) status.textContent = message;
-    if (dot) dot.className = 'status-dot' + (state ? ' ' + state : '');
+  const path = String(item.path || '').trim().replace(/^\/+/, '');
+  if (!path || path.split('/').some(part => !part || part === '.' || part === '..')) {
+    throw new Error(`Invalid file path for "${item.name || 'unnamed file'}".`);
   }
 
-  function fileType(path) {
-    const name = path.split('/').pop() || path;
-    const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
-    const parent = path.includes('/') ? path.split('/').slice(-2,-1)[0] : '';
-    const known = TYPES[ext];
-    if (known) return {ext, category:known[0], icon:known[1]};
-    if (parent) return {
-      ext,
-      category:parent.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),
-      icon:'📁'
-    };
-    return {ext, category:'Other Files', icon:'📁'};
+  const owner = String(config.repository?.owner || 'gameyt312-cloud');
+  const repo = String(config.repository?.name || 'Zyrox-creations');
+  const branch = String(config.repository?.branch || 'main');
+
+  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo) || !/^[\w./-]+$/.test(branch)) {
+    throw new Error('The repository owner, name or branch in config.json is invalid.');
   }
 
-  function formatSize(bytes) {
-    const n = Number(bytes) || 0;
-    if (n < 1024) return `${n} B`;
-    const units = ['KB','MB','GB','TB'];
-    let value=n/1024, i=0;
-    while(value>=1024 && i<units.length-1){value/=1024;i++;}
-    return `${value.toFixed(2)} ${units[i]}`;
-  }
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+  return `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encodedPath}`;
+}
 
-  async function getJSON(url, label) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(url, {
-        signal:controller.signal,
-        cache:'no-store',
-        headers:{Accept:'application/vnd.github+json'}
-      });
-      if (!response.ok) {
-        let detail = '';
-        try {
-          const body = await response.json();
-          detail = body.message ? ` — ${body.message}` : '';
-        } catch (_) {}
-        throw new Error(`${label} failed (HTTP ${response.status})${detail}`);
-      }
-      return await response.json();
-    } catch (error) {
-      if (error.name === 'AbortError') throw new Error(`${label} timed out. Check your internet connection.`);
-      throw error;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function makeRawURL(branch, path) {
-    return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${encodeURIComponent(branch)}/${path.split('/').map(encodeURIComponent).join('/')}`;
-  }
-
-  function discoverFiles(tree, branch) {
-    const excluded = new Set([
-      'index.html','config.json','readme.md','zc-logo.jpg',
-      'zc-logo.jpeg','zc-logo.png','license'
-    ]);
-    retur
+function normalizeFiles(config) {
+  if (!config || !Array.isArray(config.files)) {
+    throw new Error('config.json must contai

@@ -1,299 +1,1111 @@
 
-<script>
-"use strict";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="ZYROX CREATIONS - Free digital creations, Minecraft plugins, mods, apps, tools and assets.">
+<title>ZYROX CREATIONS — Official Platform</title>
 
-const OWNER = "gameyt312-cloud";
-const REPO = "Zyrox-creations";
-const BRANCH = "main";
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-const API =
-  `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
-
-const RAW =
-  `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/`;
-
-const $ = id => document.getElementById(id);
-
-const grid = $("downloadGrid");
-const search = $("searchInput");
-const filters = $("categoryFilters");
-const sort = $("sortSelect");
-
-let files = [];
-let activeCategory = "All";
-
-$("year").textContent = new Date().getFullYear();
-
-const TYPES = {
-  jar: ["Java Applications", "☕"],
-  apk: ["Android Applications", "📱"],
-  zip: ["Archives & Packages", "📦"],
-  rar: ["Archives & Packages", "📦"],
-  "7z": ["Archives & Packages", "📦"],
-  mrpack: ["Minecraft Modpacks", "🧱"],
-  png: ["Images & Textures", "🖼️"],
-  jpg: ["Images & Textures", "🖼️"],
-  jpeg: ["Images & Textures", "🖼️"],
-  webp: ["Images & Textures", "🖼️"],
-  gif: ["Images & Textures", "🖼️"],
-  svg: ["Images & Textures", "🖼️"],
-  mp3: ["Audio & Music", "🎵"],
-  wav: ["Audio & Music", "🎵"],
-  mp4: ["Videos", "🎬"],
-  pdf: ["Documents", "📄"],
-  docx: ["Documents", "📝"],
-  txt: ["Documents", "📄"],
-  json: ["Data & Configuration", "⚙️"],
-  xml: ["Data & Configuration", "⚙️"],
-  apkx: ["Android Applications", "📱"],
-  exe: ["Windows Applications", "🖥️"],
-  dll: ["Windows System Files", "⚙️"],
-  fbx: ["3D Models & Assets", "🧊"],
-  obj: ["3D Models & Assets", "🧊"],
-  glb: ["3D Models & Assets", "🧊"],
-  mcworld: ["Minecraft Worlds", "🧱"],
-  mcpack: ["Minecraft Resources", "🧱"]
-};
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
+<style>
+:root {
+  --bg:#080808;
+  --panel:#111;
+  --panel2:#171717;
+  --line:#292929;
+  --white:#f5f5f5;
+  --muted:#999;
+  --max:1200px;
 }
 
-function fileInfo(path) {
-  const name = path.split("/").pop();
-  const ext = name.includes(".")
-    ? name.split(".").pop().toLowerCase()
-    : "";
-
-  let category = TYPES[ext]?.[0] || "Other Files";
-  let icon = TYPES[ext]?.[1] || "📁";
-
-  const folder = path.split("/")[0].toLowerCase();
-
-  if (/plugin/.test(folder)) category = "Minecraft Plugins";
-  if (/mod/.test(folder)) category = "Minecraft Mods";
-  if (/texture|resource/.test(folder)) category = "Textures & Resources";
-
-  return { name, ext, category, icon };
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
 }
 
-function formatSize(bytes) {
-  if (!Number.isFinite(bytes)) return "SIZE UNKNOWN";
-  if (bytes < 1024) return bytes + " B";
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:90px;
+}
 
-  const units = ["KB", "MB", "GB"];
-  let size = bytes / 1024;
-  let index = 0;
+body {
+  background:var(--bg);
+  color:var(--white);
+  font-family:Inter,Arial,sans-serif;
+  overflow-x:hidden;
+}
 
-  while (size >= 1024 && index < 2) {
-    size /= 1024;
-    index++;
+button,input,select {
+  font:inherit;
+}
+
+button,a {
+  -webkit-tap-highlight-color:transparent;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button {
+  cursor:pointer;
+}
+
+.container {
+  width:min(var(--max),calc(100% - 40px));
+  margin:auto;
+}
+
+.background-grid {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    linear-gradient(#ffffff08 1px,transparent 1px),
+    linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+/* HEADER */
+
+header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:#080808ed;
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+
+.navbar {
+  height:78px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand img {
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  border-radius:8px;
+}
+
+.brand h2 {
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.brand h2 span {
+  color:#999;
+}
+
+.nav-links {
+  display:flex;
+  gap:26px;
+}
+
+.nav-links a {
+  color:#aaa;
+  font-size:11px;
+  font-weight:750;
+}
+
+.nav-links a:hover {
+  color:white;
+}
+
+.nav-cta {
+  padding:12px 16px;
+  background:white;
+  color:black;
+  font-size:10px;
+  font-weight:900;
+}
+
+/* HERO */
+
+.hero {
+  min-height:560px;
+  display:flex;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-content {
+  max-width:740px;
+  position:relative;
+  z-index:2;
+  padding:85px 0;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 13px;
+  background:#111;
+  border:1px solid #383838;
+  color:#ccc;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:1.4px;
+}
+
+.eyebrow i {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:white;
+}
+
+.hero h1 {
+  font-size:clamp(48px,8vw,88px);
+  line-height:.98;
+  letter-spacing:-4px;
+  font-weight:900;
+  margin-top:27px;
+}
+
+.hero h1 span {
+  display:block;
+  color:transparent;
+  -webkit-text-stroke:1px #aaa;
+}
+
+.hero-description {
+  max-width:560px;
+  color:#aaa;
+  font-size:14px;
+  line-height:1.9;
+  margin-top:22px;
+}
+
+.hero-actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:29px;
+}
+
+.btn {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  min-height:47px;
+  padding:0 19px;
+  font-size:10px;
+  font-weight:900;
+  transition:.2s;
+}
+
+.btn:hover {
+  transform:translateY(-3px);
+}
+
+.btn-primary {
+  background:white;
+  color:black;
+}
+
+.btn-secondary {
+  border:1px solid #444;
+}
+
+.hero-logo {
+  position:absolute;
+  width:min(34vw,350px);
+  aspect-ratio:1;
+  right:3%;
+  top:50%;
+  transform:translateY(-50%);
+  border:1px solid #292929;
+  border-radius:18px;
+  overflow:hidden;
+  background:#000;
+}
+
+.hero-logo img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+/* STATS */
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  background:#111;
+  border:1px solid var(--line);
+}
+
+.stat {
+  padding:22px;
+  border-right:1px solid var(--line);
+}
+
+.stat:last-child {
+  border:0;
+}
+
+.stat strong {
+  font-size:15px;
+}
+
+.stat p {
+  color:#999;
+  font-size:11px;
+  margin-top:7px;
+}
+
+/* SECTIONS */
+
+section {
+  padding:82px 0;
+}
+
+.section-label {
+  color:#999;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+
+.section-title {
+  font-size:clamp(30px,5vw,46px);
+  font-weight:900;
+  letter-spacing:-2px;
+}
+
+.section-description {
+  max-width:620px;
+  color:#999;
+  font-size:13px;
+  line-height:1.9;
+  margin-top:12px;
+}
+
+/* LIBRARY */
+
+.free-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:22px;
+  background:#141414;
+  border:1px solid #444;
+  margin:27px 0;
+}
+
+.free-banner strong {
+  font-size:15px;
+}
+
+.free-banner p {
+  font-size:11px;
+  color:#999;
+  margin-top:7px;
+}
+
+.free-label {
+  padding:10px 13px;
+  border:1px solid #777;
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.library-status {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:18px 0;
+  color:#999;
+  font-size:11px;
+}
+
+.status-left {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.status-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#888;
+}
+
+.status-dot.online {
+  background:#70d99b;
+}
+
+.status-dot.error {
+  background:#e7a36b;
+}
+
+
+/* SEARCH */
+
+.toolbar {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+
+.search {
+  flex:1;
+  min-width:190px;
+  padding:14px;
+  color:white;
+  background:#111;
+  border:1px solid #333;
+  outline:none;
+}
+
+.search:focus {
+  border-color:#aaa;
+}
+
+.sort-select {
+  padding:13px;
+  color:white;
+  background:#111;
+  border:1px solid #333;
+  outline:none;
+  font-size:11px;
+}
+
+.sort-select option {
+  background:#111;
+}
+
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:18px 0;
+}
+
+.filter {
+  padding:11px 13px;
+  background:#111;
+  color:#aaa;
+  border:1px solid #333;
+  font-size:9px;
+  font-weight:900;
+  transition:.2s;
+}
+
+.filter:hover,
+.filter.active {
+  background:white;
+  color:black;
+  border-color:white;
+}
+
+.category-count {
+  margin-left:5px;
+  opacity:.65;
+}
+
+/* FILE CARDS */
+
+.download-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.file-card {
+  min-width:0;
+  padding:22px;
+  background:#111;
+  border:1px solid #292929;
+  transition:.2s;
+  animation:appear .3s ease;
+}
+
+.file-card:hover {
+  border-color:#777;
+  transform:translateY(-4px);
+}
+
+@keyframes appear {
+  from {
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.file-icon {
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  font-size:22px;
+  background:#1c1c1c;
+  border:1px solid #333;
+  margin-bottom:18px;
+}
+
+.file-category {
+  color:#aaa;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.3px;
+  text-transform:uppercase;
+}
+
+.file-name {
+  font-size:17px;
+  font-weight:850;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
+
+.file-description {
+  min-height:40px;
+  margin-top:10px;
+  color:#999;
+  font-size:11px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+
+.file-details {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:14px;
+}
+
+.file-details span {
+  padding:7px;
+  border:1px solid #333;
+  color:#aaa;
+  font-size:9px;
+}
+
+.file-path {
+  color:#777;
+  font-size:9px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+  line-height:1.6;
+}
+
+.file-free {
+  font-size:9px;
+  font-weight:900;
+  margin-top:15px;
+}
+
+.download-btn {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  min-height:44px;
+  margin-top:13px;
+  background:white;
+  color:black;
+  font-size:10px;
+  font-weight:900;
+  border:0;
+  transition:.2s;
+}
+
+.download-btn:hover {
+  background:#ccc;
+}
+
+.empty-state,
+.loading-state {
+  grid-column:1/-1;
+  padding:38px 20px;
+  text-align:center;
+  background:#111;
+  border:1px dashed #444;
+  color:#aaa;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.loading-spinner {
+  width:25px;
+  height:25px;
+  margin:0 auto 13px;
+  border:2px solid #333;
+  border-top-color:white;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+/* ABOUT */
+
+.about-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  margin-top:25px;
+}
+
+.about-card {
+  padding:25px;
+  background:#111;
+  border:1px solid #292929;
+}
+
+.about-card small {
+  color:#777;
+  font-size:10px;
+  font-weight:850;
+}
+
+.about-card h3 {
+  margin:15px 0 9px;
+  font-size:18px;
+}
+
+.about-card p {
+  color:#999;
+  font-size:12px;
+  line-height:1.8;
+}
+
+/* FOOTER */
+
+footer {
+  padding:34px 0;
+  border-top:1px solid #292929;
+}
+
+.footer-content {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.footer-brand {
+  font-size:14px;
+  font-weight:900;
+}
+
+.footer-copy {
+  color:#777;
+  font-size:10px;
+  margin-top:7px;
+}
+
+.footer-links {
+  display:flex;
+  gap:18px;
+}
+
+.footer-links a {
+  color:#aaa;
+  font-size:11px;
+}
+
+/* MOBILE */
+
+@media(max-width:850px) {
+  .hero-logo {
+    width:220px;
+    right:-35px;
+    opacity:.22;
   }
 
-  return size.toFixed(2) + " " + units[index];
-}
-
-function setStatus(message, state = "") {
-  const status = $("statusText");
-  const dot = $("statusDot");
-
-  if (status) status.textContent = message;
-
-  if (dot) {
-    dot.className = "status-dot " + state;
+  .download-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
 
-function render() {
-  const query = search.value.toLowerCase().trim();
-
-  let visible = files.filter(file => {
-    const matchesCategory =
-      activeCategory === "All" ||
-      file.category === activeCategory;
-
-    const matchesSearch =
-      (file.name + " " + file.path + " " + file.category)
-      .toLowerCase().includes(query);
-
-    return matchesCategory && matchesSearch;
-  });
-
-  const mode = sort.value;
-
-  visible.sort((a, b) => {
-    if (mode === "name-desc")
-      return b.name.localeCompare(a.name);
-
-    if (mode === "largest")
-      return b.size - a.size;
-
-    if (mode === "smallest")
-      return a.size - b.size;
-
-    return a.name.localeCompare(b.name);
-  });
-
-  if (!visible.length) {
-    grid.innerHTML =
-      '<div class="empty-state">No matching files found.</div>';
-    $("resultCount").textContent = "0 FILES FOUND";
-    return;
+@media(max-width:650px) {
+  .container {
+    width:calc(100% - 30px);
   }
 
-  grid.innerHTML = visible.map(file => `
-    <article class="file-card">
-      <div class="file-icon">${escapeHTML(file.icon)}</div>
+  .navbar {
+    height:68px;
+  }
 
-      <div class="file-category">
-        ${escapeHTML(file.category)}
+  .brand img {
+    width:42px;
+    height:42px;
+  }
+
+  .brand h2 {
+    font-size:12px;
+  }
+
+  .nav-links {
+    display:none;
+  }
+
+  .nav-cta {
+    padding:10px;
+    font-size:9px;
+  }
+
+  .hero {
+    min-height:500px;
+  }
+
+  .hero-content {
+    padding:70px 0;
+  }
+
+  .hero h1 {
+    font-size:clamp(42px,11vw,65px);
+    letter-spacing:-3px;
+  }
+
+  .hero-description {
+    font-size:13px;
+  }
+
+  .hero-logo {
+    width:150px;
+    right:-50px;
+    top:20%;
+    opacity:.15;
+  }
+
+  section {
+    padding:60px 0;
+  }
+
+  .stats {
+    grid-template-columns:1fr;
+  }
+
+  .stat {
+    border-right:0;
+    border-bottom:1px solid #292929;
+  }
+
+  .stat:last-child {
+    border-bottom:0;
+  }
+
+  .download-grid,
+  .about-grid {
+    grid-template-columns:1fr;
+  }
+
+  .free-banner {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .footer-content {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-grid"></div>
+
+<header>
+  <div class="container navbar">
+
+    <a class="brand" href="#home">
+      <img src="./zc-logo.jpg" alt="Zyrox Creations Logo">
+      <h2>ZYROX <span>CREATIONS</span></h2>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#library">Library</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <a class="nav-cta" href="#library">EXPLORE FILES ↗</a>
+
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="container">
+
+    <div class="hero-content">
+
+      <div class="eyebrow">
+        <i></i>
+        OFFICIAL DIGITAL CREATIONS PLATFORM
       </div>
 
-      <h3 class="file-name">
-        ${escapeHTML(file.name)}
-      </h3>
+      <h1>
+        CREATE.
+        <span>EXPLORE.</span>
+        EXPERIENCE.
+      </h1>
 
-      <p class="file-description">
-        ${escapeHTML(file.description)}
+      <p class="hero-description">
+        Welcome to ZYROX CREATIONS. Discover plugins, mods,
+        applications, tools, digital assets and more.
+        Everything available in one professional platform.
       </p>
 
-      <div class="file-details">
-        <span>${escapeHTML(file.ext.toUpperCase() || "FILE")}</span>
-        <span>${formatSize(file.size)}</span>
-        <span>FREE</span>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#library">
+          EXPLORE LIBRARY ↗
+        </a>
+
+        <a class="btn btn-secondary" href="#about">
+          DISCOVER ZYROX
+        </a>
       </div>
 
-      <div class="file-path">
-        ${escapeHTML(file.path)}
+    </div>
+
+    <div class="hero-logo">
+      <img src="./zc-logo.jpg" alt="ZYROX CREATIONS">
+    </div>
+
+  </div>
+</section>
+
+<!-- STATS -->
+
+<div class="container">
+  <div class="stats">
+
+    <div class="stat">
+      <strong id="totalFiles">0 FILES</strong>
+      <p>Available downloads</p>
+    </div>
+
+    <div class="stat">
+      <strong id="totalCategories">0 CATEGORIES</strong>
+      <p>Automatically organized</p>
+    </div>
+
+    <div class="stat">
+      <strong>100% FREE</strong>
+      <p>No paid downloads</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- LIBRARY -->
+
+<section id="library">
+  <div class="container">
+
+    <div class="section-label">THE AUTOMATIC DOWNLOAD LIBRARY</div>
+
+    <h2 class="section-title">Explore creations.</h2>
+
+    <p class="section-description">
+      Every supported file uploaded to the GitHub repository
+      is automatically detected, organized and displayed here.
+      No manual product registration required.
+    </p>
+
+    <div class="free-banner">
+      <div>
+        <strong>EVERY DOWNLOAD IS 100% FREE.</strong>
+        <p>Explore and download available digital creations.</p>
       </div>
 
-      <a class="download-btn"
-         href="${escapeHTML(file.url)}"
-         download="${escapeHTML(file.name)}">
-         DOWNLOAD FREE ↓
-      </a>
-    </article>
-  `).join("");
+      <div class="free-label">FREE · ALWAYS</div>
+    </div>
 
-  $("resultCount").textContent =
-    visible.length + " FILES FOUND";
-}
+    <!-- STATUS -->
 
-function buildCategories() {
-  const categories = [
-    "All",
-    ...new Set(files.map(file => file.category))
-  ];
+    <div class="library-status">
 
-  filters.innerHTML = categories.map(category => `
-    <button class="filter ${category === activeCategory ? "active" : ""}"
-      data-category="${escapeHTML(category)}">
-      ${escapeHTML(category.toUpperCase())}
-    </button>
-  `).join("");
+      <div class="status-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting to GitHub...</span>
+      </div>
 
-  filters.onclick = event => {
-    const button = event.target.closest("[data-category]");
-    if (!button) return;
 
-    activeCategory = button.dataset.category;
-    buildCategories();
-    render();
+    </div>
+
+    <!-- SEARCH AND SORT -->
+
+    <div class="toolbar">
+
+      <input
+        type="search"
+        id="searchInput"
+        class="search"
+        placeholder="Search files, extensions or categories..."
+        aria-label="Search downloads"
+      >
+
+      <select id="sortSelect" class="sort-select" aria-label="Sort files">
+        <option value="name">Name: A to Z</option>
+        <option value="name-desc">Name: Z to A</option>
+        <option value="largest">Largest first</option>
+        <option value="smallest">Smallest first</option>
+      </select>
+
+    </div>
+
+    <!-- DYNAMIC CATEGORIES -->
+
+    <div class="filters" id="categoryFilters">
+      <button class="filter active" data-category="All">
+        ALL
+      </button>
+    </div>
+
+    <div class="library-info">
+      <span id="resultCount">Preparing library...</span>
+      <span id="repositoryInfo">GitHub Repository</span>
+    </div>
+
+    <!-- FILE CARDS -->
+
+    <div class="download-grid" id="downloadGrid">
+
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        Connecting to your GitHub repository...
+      </div>
+
+    </div>
+
+    <p class="section-description" id="errorMessage" role="status"></p>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="container">
+
+    <div class="section-label">ABOUT ZYROX</div>
+
+    <h2 class="section-title">One platform. More possibilities.</h2>
+
+    <p class="section-description">
+      ZYROX CREATIONS brings digital projects and downloadable
+      creations together in one organized library.
+    </p>
+
+    <div class="about-grid">
+
+      <article class="about-card">
+        <small>01 / DIRECT DOWNLOADS</small>
+        <h3>One-click downloads</h3>
+        <p>
+          Download available files directly from the
+          ZYROX CREATIONS library.
+        </p>
+      </article>
+
+      <article class="about-card">
+        <small>02 / FREE ACCESS</small>
+        <h3>Free downloads</h3>
+        <p>
+          All downloads published on this platform are
+          available without a payment requirement.
+        </p>
+      </article>
+
+      <article class="about-card">
+        <small>03 / RESPONSIVE DESIGN</small>
+        <h3>Built for every screen</h3>
+        <p>
+          Browse the library from mobile phones,
+          tablets and desktop computers.
+        </p>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-content">
+
+    <div>
+      <div class="footer-brand">ZYROX CREATIONS</div>
+      <div class="footer-copy">
+        © <span id="year"></span> ZYROX CREATIONS. All rights reserved.
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#library">Library</a>
+      <a href="#about">About</a>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+
+'use strict';
+
+/* ZYROX CREATIONS — resilient public GitHub library */
+(() => {
+  const OWNER = 'gameyt312-cloud';
+  const REPO = 'Zyrox-creations';
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const $ = id => document.getElementById(id);
+
+  const grid = $('downloadGrid');
+  const search = $('searchInput');
+  const filters = $('categoryFilters');
+  const sort = $('sortSelect');
+  const status = $('statusText');
+  const dot = $('statusDot');
+  const resultCount = $('resultCount');
+  const totalFiles = $('totalFiles');
+  const totalCategories = $('totalCategories');
+  const repositoryInfo = $('repositoryInfo');
+  const errorMessage = $('errorMessage');
+
+  let files = [];
+  let activeCategory = 'All';
+
+  const TYPES = {
+    jar:['Minecraft & Java Files','☕'], apk:['Android Applications','📱'],
+    zip:['Archives & Packages','📦'], rar:['Archives & Packages','📦'],
+    '7z':['Archives & Packages','📦'], mrpack:['Minecraft Modpacks','🧱'],
+    png:['Images & Textures','🖼️'], jpg:['Images & Textures','🖼️'],
+    jpeg:['Images & Textures','🖼️'], webp:['Images & Textures','🖼️'],
+    gif:['Images & Textures','🖼️'], svg:['Images & Textures','🖼️'],
+    mp3:['Audio & Music','🎵'], wav:['Audio & Music','🎵'],
+    mp4:['Videos','🎬'], webm:['Videos','🎬'],
+    pdf:['Documents','📄'], docx:['Documents','📝'], txt:['Documents','📄'],
+    json:['Data & Configuration','⚙️'], xml:['Data & Configuration','⚙️'],
+    fbx:['3D Models & Assets','🧊'], obj:['3D Models & Assets','🧊'],
+    glb:['3D Models & Assets','🧊'], gltf:['3D Models & Assets','🧊'],
+    mcworld:['Minecraft Worlds','🧱'], mcpack:['Minecraft Resources','🧱'],
+    mcaddon:['Minecraft Add-ons','🧱']
   };
-}
 
-async function loadLibrary() {
-  setStatus("Connecting to GitHub...");
-
-  grid.innerHTML =
-    '<div class="loading-state"><div class="loading-spinner"></div>Loading creations...</div>';
-
-  try {
-    const response = await fetch(API, {
-      headers: {
-        Accept: "application/vnd.github+json"
-      },
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("GitHub returned HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (!Array.isArray(data.tree)) {
-      throw new Error("Invalid repository response");
-    }
-
-    files = data.tree
-      .filter(item =>
-        item.type === "blob" &&
-        !item.path.startsWith(".") &&
-        item.path !== "index.html" &&
-        item.path.toLowerCase() !== "readme.md"
-      )
-      .map(item => {
-        const info = fileInfo(item.path);
-
-        return {
-          ...info,
-          path: item.path,
-          size: item.size || 0,
-          url: RAW + item.path.split("/").map(encodeURIComponent).join("/"),
-          description: "Free digital creation from ZYROX CREATIONS."
-        };
-      });
-
-    activeCategory = "All";
-
-    $("totalFiles").textContent =
-      files.length + " FILES";
-
-    $("totalCategories").textContent =
-      new Set(files.map(file => file.category)).size + " CATEGORIES";
-
-    $("repositoryInfo").textContent =
-      OWNER + "/" + REPO;
-
-    buildCategories();
-    render();
-
-    setStatus("GitHub connected · Library ready", "online");
-
-    if (!files.length) {
-      grid.innerHTML =
-        '<div class="empty-state">No downloadable files found in this repository.</div>';
-    }
-
-  } catch (error) {
-    console.error("ZYROX library error:", error);
-
-    files = [];
-    $("totalFiles").textContent = "0 FILES";
-    $("totalCategories").textContent = "0 CATEGORIES";
-
-    setStatus("GitHub connection failed", "error");
-
-    grid.innerHTML = `
-      <div class="empty-state">
-        Unable to load the library.<br>
-        ${escapeHTML(error.message)}<br>
-        Please check your repository and try again.
-      </div>
-    `;
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[c]);
   }
-}
 
-search.addEventListener("input", render);
-sort.addEventListener("change", render);
+  function setStatus(message, state='') {
+    if (status) status.textContent = message;
+    if (dot) dot.className = 'status-dot' + (state ? ' ' + state : '');
+  }
 
-loadLibrary();
-  </script>
-  
+  function fileType(path) {
+    const name = path.split('/').pop() || path;
+    const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+    const parent = path.includes('/') ? path.split('/').slice(-2,-1)[0] : '';
+    const known = TYPES[ext];
+    if (known) return {ext, category:known[0], icon:known[1]};
+    if (parent) return {
+      ext,
+      category:parent.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),
+      icon:'📁'
+    };
+    return {ext, category:'Other Files', icon:'📁'};
+  }
+
+  function formatSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    const units = ['KB','MB','GB','TB'];
+    let value=n/1024, i=0;
+    while(value>=1024 && i<units.length-1){value/=1024;i++;}
+    return `${value.toFixed(2)} ${units[i]}`;
+  }
+
+  async function getJSON(url, label) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        signal:controller.signal,
+        cache:'no-store',
+        headers:{Accept:'application/vnd.github+json'}
+      });
+      if (!response.ok) {
+        let detail = '';
+        try {
+          const body = await response.json();
+          detail = body.message ? ` — ${body.message}` : '';
+        } catch (_) {}
+        throw new Error(`${label} failed (HTTP ${response.status})${detail}`);
+      }
+      return await response.json();
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error(`${label} timed out. Check your internet connection.`);
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function makeRawURL(branch, path) {
+    return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${encodeURIComponent(branch)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  function discoverFiles(tree, branch) {
+    const excluded = new Set([
+      'index.html','config.json','readme.md','zc-logo.jpg',
+      'zc-logo.jpeg','zc-logo.png','license'
+    ]);
+    retur

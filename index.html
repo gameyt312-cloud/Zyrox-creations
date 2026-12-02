@@ -368,18 +368,6 @@ section {
   background:#e7a36b;
 }
 
-.refresh-button {
-  background:#151515;
-  color:#fff;
-  border:1px solid #333;
-  padding:10px 14px;
-  font-size:10px;
-  font-weight:850;
-}
-
-.refresh-button:hover {
-  border-color:white;
-}
 
 /* SEARCH */
 
@@ -886,9 +874,6 @@ footer {
         <span id="statusText">Connecting to GitHub...</span>
       </div>
 
-      <button class="refresh-button" id="refreshButton">
-        ↻ REFRESH LIBRARY
-      </button>
 
     </div>
 
@@ -959,11 +944,11 @@ footer {
     <div class="about-grid">
 
       <article class="about-card">
-        <small>01 / AUTOMATIC ORGANIZATION</small>
-        <h3>Smart file detection</h3>
+        <small>01 / DIRECT DOWNLOADS</small>
+        <h3>One-click downloads</h3>
         <p>
-          Files are classified using their extensions,
-          filenames and folder names.
+          Download available files directly from the
+          ZYROX CREATIONS library.
         </p>
       </article>
 
@@ -977,16 +962,7 @@ footer {
       </article>
 
       <article class="about-card">
-        <small>03 / EASY MANAGEMENT</small>
-        <h3>GitHub-powered library</h3>
-        <p>
-          Upload a file to your repository and refresh
-          the website to discover it.
-        </p>
-      </article>
-
-      <article class="about-card">
-        <small>04 / RESPONSIVE DESIGN</small>
+        <small>03 / RESPONSIVE DESIGN</small>
         <h3>Built for every screen</h3>
         <p>
           Browse the library from mobile phones,
@@ -1021,225 +997,57 @@ footer {
 </footer>
 
 <script>
+
 'use strict';
 
-/* =========================================
-   ZYROX CREATIONS AUTOMATIC FILE LIBRARY
-========================================= */
-
+/* ZYROX CREATIONS — AUTOMATIC GITHUB DOWNLOAD LIBRARY */
+const GITHUB_OWNER = 'gameyt312-cloud';
+const GITHUB_REPO = 'Zyrox-creations';
+const GITHUB_BRANCH = 'main';
 const CONFIG_PATH = './config.json';
+const API_TREE_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${GITHUB_BRANCH}?recursive=1`;
 
-const grid = document.getElementById('downloadGrid');
-const searchInput = document.getElementById('searchInput');
-const categoryFilters = document.getElementById('categoryFilters');
-const sortSelect = document.getElementById('sortSelect');
-
-const statusText = document.getElementById('statusText');
-const statusDot = document.getElementById('statusDot');
-
-const totalFiles = document.getElementById('totalFiles');
-const totalCategories = document.getElementById('totalCategories');
-
-const resultCount = document.getElementById('resultCount');
-const repositoryInfo = document.getElementById('repositoryInfo');
-const errorMessage = document.getElementById('errorMessage');
+const $ = id => document.getElementById(id);
+const grid = $('downloadGrid');
+const searchInput = $('searchInput');
+const categoryFilters = $('categoryFilters');
+const sortSelect = $('sortSelect');
+const statusText = $('statusText');
+const statusDot = $('statusDot');
+const totalFiles = $('totalFiles');
+const totalCategories = $('totalCategories');
+const resultCount = $('resultCount');
+const repositoryInfo = $('repositoryInfo');
+const errorMessage = $('errorMessage');
 
 let files = [];
 let selectedCategory = 'All';
-let currentConfig = null;
-let loading = false;
+let busy = false;
 
-/* =========================================
-   FILE TYPE DATABASE
-========================================= */
+$('year').textContent = new Date().getFullYear();
 
 const TYPE_DATABASE = {
+  jar:{category:'Java Applications',icon:'☕'},
+  apk:{category:'Android Applications',icon:'📱'}, aab:{category:'Android Applications',icon:'📱'},
+  exe:{category:'Windows Applications',icon:'🖥️'}, msi:{category:'Windows Applications',icon:'🖥️'}, dll:{category:'Windows System Files',icon:'⚙️'},
+  dmg:{category:'macOS Applications',icon:'💻'}, pkg:{category:'macOS Applications',icon:'💻'},
+  deb:{category:'Linux Applications',icon:'🐧'}, rpm:{category:'Linux Applications',icon:'🐧'}, appimage:{category:'Linux Applications',icon:'🐧'},
+  zip:{category:'Archives & Packages',icon:'📦'}, rar:{category:'Archives & Packages',icon:'📦'}, '7z':{category:'Archives & Packages',icon:'📦'}, tar:{category:'Archives & Packages',icon:'📦'}, gz:{category:'Archives & Packages',icon:'📦'}, mrpack:{category:'Minecraft Modpacks',icon:'🧱'},
+  png:{category:'Images & Textures',icon:'🖼️'}, jpg:{category:'Images & Textures',icon:'🖼️'}, jpeg:{category:'Images & Textures',icon:'🖼️'}, webp:{category:'Images & Textures',icon:'🖼️'}, gif:{category:'Images & Textures',icon:'🖼️'}, svg:{category:'Images & Textures',icon:'🖼️'}, bmp:{category:'Images & Textures',icon:'🖼️'}, psd:{category:'Design Files',icon:'🎨'},
+  obj:{category:'3D Models & Assets',icon:'🧊'}, fbx:{category:'3D Models & Assets',icon:'🧊'}, glb:{category:'3D Models & Assets',icon:'🧊'}, gltf:{category:'3D Models & Assets',icon:'🧊'}, stl:{category:'3D Models & Assets',icon:'🧊'}, blend:{category:'3D Models & Assets',icon:'🧊'}, dae:{category:'3D Models & Assets',icon:'🧊'},
+  mp3:{category:'Audio & Music',icon:'🎵'}, wav:{category:'Audio & Music',icon:'🎵'}, ogg:{category:'Audio & Music',icon:'🎵'}, flac:{category:'Audio & Music',icon:'🎵'}, m4a:{category:'Audio & Music',icon:'🎵'},
+  mp4:{category:'Videos',icon:'🎬'}, webm:{category:'Videos',icon:'🎬'}, mov:{category:'Videos',icon:'🎬'}, mkv:{category:'Videos',icon:'🎬'},
+  pdf:{category:'Documents',icon:'📄'}, doc:{category:'Documents',icon:'📝'}, docx:{category:'Documents',icon:'📝'}, txt:{category:'Documents',icon:'📄'}, rtf:{category:'Documents',icon:'📄'}, xls:{category:'Spreadsheets',icon:'📊'}, xlsx:{category:'Spreadsheets',icon:'📊'}, csv:{category:'Spreadsheets',icon:'📊'}, ppt:{category:'Presentations',icon:'📽️'}, pptx:{category:'Presentations',icon:'📽️'},
+  json:{category:'Data & Configuration',icon:'⚙️'}, xml:{category:'Data & Configuration',icon:'⚙️'}, yaml:{category:'Data & Configuration',icon:'⚙️'}, yml:{category:'Data & Configuration',icon:'⚙️'}, toml:{category:'Data & Configuration',icon:'⚙️'}, mcmeta:{category:'Minecraft Resources',icon:'🧱'}, mcworld:{category:'Minecraft Worlds',icon:'🧱'}, mcpack:{category:'Minecraft Resources',icon:'🧱'}, mcaddon:{category:'Minecraft Add-ons',icon:'🧱'}
+};
 
-  /* PLUGINS */
-  jar: {
-    category:'Java Applications',
-    icon:'☕'
-  },
-
-  /* ANDROID */
-  apk: {
-    category:'Android Applications',
-    icon:'📱'
-  },
-
-  aab: {
-    category:'Android Applications',
-    icon:'📱'
-  },
-
-  /* WINDOWS */
-  exe: {
-    category:'Windows Applications',
-    icon:'🖥️'
-  },
-
-  msi: {
-    category:'Windows Applications',
-    icon:'🖥️'
-  },
-
-  dll: {
-    category:'Windows System Files',
-    icon:'⚙️'
-  },
-
-  /* APPLE */
-  dmg: {
-    category:'macOS Applications',
-    icon:'💻'
-  },
-
-  pkg: {
-    category:'macOS Applications',
-    icon:'💻'
-  },
-
-  /* LINUX */
-  deb: {
-    category:'Linux Applications',
-    icon:'🐧'
-  },
-
-  rpm: {
-    category:'Linux Applications',
-    icon:'🐧'
-  },
-
-  appimage: {
-    category:'Linux Applications',
-    icon:'🐧'
-  },
-
-  /* ARCHIVES */
-  zip: {
-    category:'Archives & Packages',
-    icon:'📦'
-  },
-
-  rar: {
-    category:'Archives & Packages',
-    icon:'📦'
-  },
-
-  '7z': {
-    category:'Archives & Packages',
-    icon:'📦'
-  },
-
-  tar: {
-    category:'Archives & Packages',
-    icon:'📦'
-  },
-
-  gz: {
-    category:'Archives & Packages',
-    icon:'📦'
-  },
-
-  /* IMAGES */
-  png: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  jpg: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  jpeg: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  webp: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  gif: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  svg: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  bmp: {
-    category:'Images & Textures',
-    icon:'🖼️'
-  },
-
-  psd: {
-    category:'Design Files',
-    icon:'🎨'
-  },
-
-  /* 3D MODELS */
-  obj: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  fbx: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  glb: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  gltf: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  stl: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  blend: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  dae: {
-    category:'3D Models & Assets',
-    icon:'🧊'
-  },
-
-  /* AUDIO */
-  mp3: {
-    category:'Audio & Music',
-    icon:'🎵'
-  },
-
-  wav: {
-    category:'Audio & Music',
-    icon:'🎵'
-  },
-
-  ogg: {
-    category:'Audio & Music',
-    icon:'🎵'
-  },
-
-  flac: {
-    category:'Audio & Music',
-    icon:'🎵'
-  },
-
-  m4a: {
-    category:'Audio & Music',
-    icon:'🎵'
-  
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+function formatSize(bytes) {
+  if (!Number.isFinite(Number(bytes)) || Number(bytes) < 0) return 'SIZE UNKNOWN';
+  const n = Number(bytes);
+  if (n < 1024) return `${n} B`;
+  const units = ['KB','MB','GB

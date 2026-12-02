@@ -906,7 +906,7 @@ footer {
     </div>
 
     <div class="library-info">
-      <span id="resultCount">Loading library...</span>
+      <span id="resultCount"></span>
       <span id="repositoryInfo">GitHub Repository</span>
     </div>
 
@@ -914,10 +914,7 @@ footer {
 
     <div class="download-grid" id="downloadGrid">
 
-      <div class="loading-state">
-        <div class="loading-spinner"></div>
-        Loading your download library...
-      </div>
+
 
     </div>
 
@@ -998,12 +995,6 @@ footer {
 <script>
 'use strict';
 
-/*
-  ZYROX CREATIONS — MANUAL DOWNLOAD LIBRARY
-  Edit config.json to add, remove, or organize downloads.
-  This website does NOT scan the GitHub repository.
-*/
-
 const CONFIG_URL = './config.json';
 const $ = id => document.getElementById(id);
 
@@ -1066,7 +1057,6 @@ function setStatus(message, state = '') {
 }
 
 function makeDownloadURL(item, repository) {
-  // An optional direct URL can be used instead of a file in this repository.
   if (item.url) {
     let external;
     try { external = new URL(String(item.url)); }
@@ -1087,7 +1077,7 @@ function makeDownloadURL(item, repository) {
   const branch = String(repository.branch || 'main').trim();
 
   if (!owner || !repo || !branch) {
-    throw new Error('config.json must include repository.owner, repository.name and repository.branch.');
+    throw new Error('config.json needs repository.owner, repository.name and repository.branch.');
   }
 
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
@@ -1098,16 +1088,235 @@ function makeDownloadURL(item, repository) {
 function normalizeConfig(config) {
   if (!config || typeof config !== 'object' || !config.repository ||
       !Array.isArray(config.files)) {
-    throw new Error('Invalid config.json. It must contain "repository" and a "files" array.');
+    throw new Error('Invalid config.json: expected a repository object and a files array.');
   }
 
   const normalized = config.files.map((item, index) => {
-    if (!item || typeof item !== 'object') {
-      throw new Error(`Download entry ${index + 1} is not a valid object.`);
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(`File entry ${index + 1} is not a valid object.`);
     }
 
     const path = String(item.path || item.filename || '').trim();
     const filename = String(item.filename || path.split('/').pop() || '').trim();
     const name = String(item.name || filename || '').trim();
     const category = String(item.category || '').trim();
-    const description = String(item.description || '').trim
+
+    if (!name) throw new Error(`File entry ${index + 1} needs a name.`);
+    if (!category) throw new Error(`"${name}" needs a category.`);
+    if (!item.url && !path) throw new Error(`"${name}" needs a path or URL.`);
+
+    return {
+      name,
+      filename,
+      path,
+      category,
+      description: String(item.description || '').trim(),
+      size: item.size ?? item.sizeBytes ?? 0,
+      url: makeDownloadURL(item, config.rep
+ository),
+      extension: getExtension(path)
+    };
+  });
+  
+  return normalized;
+}
+
+function displaySize(size) {
+  if (typeof size === 'string' && size.trim()) return size.trim();
+  return formatSize(size);
+}
+
+function renderCategories() {
+  const counts = {};
+  files.forEach(file => {
+    counts[file.category] = (counts[file.category] || 0) + 1;
+  });
+
+  const categories = Object.keys(counts).sort((a, b) => a.localeCompare(b));
+
+  if (selectedCategory !== 'All' && !counts[selectedCategory]) {
+    selectedCategory = 'All';
+  }
+
+  categoryFilters.innerHTML = `
+    <button class="filter ${selectedCategory === 'All' ? 'active' : ''}"
+      data-category="All">
+      ALL <span class="category-count">${files.length}</span>
+    </button>
+    ${categories.map(category => `
+      <button class="filter ${selectedCategory === category ? 'active' : ''}"
+        data-category="${escapeHTML(category)}">
+        ${escapeHTML(category.toUpperCase())}
+        <span class="category-count">${counts[category]}</span>
+      </button>
+    `).join('')}
+  `;
+
+  categoryFilters.querySelectorAll('.filter').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedCategory = button.dataset.category;
+      renderCategories();
+      renderFiles();
+    });
+  });
+
+  totalCategories.textContent = `${categories.length} CATEGORIES`;
+}
+
+function getFilteredFiles() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  let result = files.filter(file => {
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      file.category === selectedCategory;
+
+    const searchable = [
+      file.name,
+      file.filename,
+      file.path,
+      file.category,
+      file.description,
+      file.extension
+    ].join(' ').toLowerCase();
+
+    return matchesCategory && searchable.includes(query);
+  });
+
+  const sort = sortSelect.value;
+
+  if (sort === 'name') {
+    result.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sort === 'name-desc') {
+    result.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sort === 'largest') {
+    result.sort((a, b) => Number(b.size) - Number(a.size));
+  } else if (sort === 'smallest') {
+    result.sort((a, b) => Number(a.size) - Number(b.size));
+  }
+
+  return result;
+}
+
+function renderFiles() {
+  const visibleFiles = getFilteredFiles();
+
+  resultCount.textContent =
+    `SHOWING ${visibleFiles.length} OF ${files.length} FILES`;
+
+  if (!visibleFiles.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <strong>No files found.</strong><br>
+        Try another search or category.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = visibleFiles.map(file => `
+    <article class="file-card">
+
+      <div class="file-icon">${iconFor(file.path || file.filename)}</div>
+
+      <div class="file-category">
+        ${escapeHTML(file.category)}
+      </div>
+
+      <h3 class="file-name">
+        ${escapeHTML(file.name)}
+      </h3>
+
+      <p class="file-description">
+        ${escapeHTML(file.description || 'No description available.')}
+      </p>
+
+      <div class="file-details">
+        <span>${escapeHTML(file.extension.toUpperCase() || 'FILE')}</span>
+        <span>${escapeHTML(displaySize(file.size))}</span>
+      </div>
+
+      <p class="file-path">
+        ${escapeHTML(file.filename || file.path)}
+      </p>
+
+      <div class="file-free">100% FREE</div>
+
+      <a class="download-btn"
+         href="${escapeHTML(file.url)}"
+         target="_blank"
+         rel="noopener noreferrer">
+        DOWNLOAD FILE ↓
+      </a>
+
+    </article>
+  `).join('');
+}
+
+async function loadLibrary() {
+  try {
+    setStatus('Connecting to library...', '');
+
+    const response = await fetch(
+      `${CONFIG_URL}?v=${Date.now()}`,
+      { cache: 'no-store' }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Could not load config.json. HTTP ${response.status}`
+      );
+    }
+
+    const config = await response.json();
+
+    files = normalizeConfig(config);
+
+    totalFiles.textContent = `${files.length} FILES`;
+
+    repositoryInfo.textContent =
+      `${config.repository.owner}/${config.repository.name}`;
+
+    selectedCategory = 'All';
+
+    renderCategories();
+    renderFiles();
+
+    setStatus('Library connected successfully.', 'online');
+
+    errorMessage.textContent = '';
+
+  } catch (error) {
+    console.error('Library error:', error);
+
+    files = [];
+
+    totalFiles.textContent = '0 FILES';
+    totalCategories.textContent = '0 CATEGORIES';
+
+    categoryFilters.innerHTML = `
+      <button class="filter active" data-category="All">
+        ALL
+      </button>
+    `;
+
+    grid.innerHTML = `
+      <div class="empty-state">
+        <strong>Unable to load downloads.</strong><br>
+        Please check your config.json and GitHub repository.
+      </div>
+    `;
+
+    setStatus('Library connection failed.', 'error');
+
+    errorMessage.textContent = error.message;
+  }
+}
+
+searchInput.addEventListener('input', renderFiles);
+sortSelect.addEventListener('change', renderFiles);
+
+loadLibrary();
+</script>
+</body>
+</html>

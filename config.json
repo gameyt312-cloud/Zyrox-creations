@@ -1,13 +1,8 @@
-
 {
-  "github": {
+  "repository": {
     "owner": "gameyt312-cloud",
-    "repository": "Zyrox-creations",
-    "branch": "main",
-    "scan_subfolders": true
+    "name": "Zyrox-creations",
+    "branch": "main"
   },
-  "settings": {
-    "automatic_detection": true,
-    "show_file_size": true,
-    "free_downloads": true
+  "files": []
 }

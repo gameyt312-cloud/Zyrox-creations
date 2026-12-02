@@ -1,8 +1,24 @@
+
 {
   "repository": {
     "owner": "gameyt312-cloud",
     "name": "Zyrox-creations",
     "branch": "main"
   },
-  "files": []
+  "files": [
+    {
+      "name": "Zyrox AFK",
+      "filename": "zyroxAfk.jar",
+      "path": "zyroxAfk.jar",
+      "description": "Zyrox AFK plugin for Minecraft servers.",
+      "category": "Minecraft Plugins"
+    },
+    {
+      "name": "Zyrox Shop",
+      "filename": "zyrox-shop.jar",
+      "path": "zyrox-shop.jar",
+      "description": "Zyrox Shop plugin for Minecraft servers.",
+      "category": "Minecraft Plugins"
+    }
+  ]
 }

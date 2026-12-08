@@ -4,6 +4,8 @@
     "name": "Zyrox-creations",
     "branch": "main"
   },
+  "autoDetect": true,
+  "hide": [],
   "files": [
     {
       "name": "Zyrox AFK",

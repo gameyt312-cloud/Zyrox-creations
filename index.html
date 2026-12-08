@@ -830,7 +830,7 @@ footer {
 
     <div class="stat">
       <strong id="totalCategories">0 CATEGORIES</strong>
-      <p>Manually organized</p>
+      <p>Automatically organized</p>
     </div>
 
     <div class="stat">
@@ -852,7 +852,7 @@ footer {
 
     <p class="section-description">
       Browse digital creations published by ZYROX CREATIONS.
-      Every file shown here is added manually through config.json.
+      Every file uploaded to the ZYROX CREATIONS GitHub repository appears here automatically, organised by type.
     </p>
 
     <div class="free-banner">
@@ -992,6 +992,7 @@ footer {
   </div>
 </footer>
 
+<script src="categories.js"></script>
 <script>
 'use strict';
 
@@ -1085,39 +1086,176 @@ function makeDownloadURL(item, repository) {
   return `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodedBranch}/${encodedPath}`;
 }
 
-function normalizeConfig(config) {
-  if (!config || typeof config !== 'object' || !config.repository ||
-      !Array.isArray(config.files)) {
-    throw new Error('Invalid config.json: expected a repository object and a files array.');
+/* ------------------------------------------------------------------
+ * Automatic detection
+ * Every file in the GitHub repository is listed, named and categorised
+ * automatically. config.json is optional: use it to override a name,
+ * description or category, or to hide extra files.
+ * ------------------------------------------------------------------ */
+
+const ZC = window.ZyroxCategories || {
+  categorize: () => 'Miscellaneous Files',
+  prettyName: name => String(name || '').replace(/\.[^.]+$/, '')
+};
+
+// Site files that must never appear in the download library.
+const DEFAULT_HIDDEN = [
+  'index.html', 'config.json', 'categories.js', '404.html', 'vercel.json',
+  'package.json', 'package-lock.json', 'robots.txt', 'sitemap.xml',
+  'zc-logo.jpg', 'favicon.*', 'readme*', 'license*', 'cname', 'node_modules/'
+];
+
+const TREE_CACHE_TTL = 2 * 60 * 1000;   // reuse GitHub's answer for 2 minutes
+
+function globToRegExp(pattern, anywhere) {
+  let p = String(pattern || '').trim().replace(/^\/+/, '').toLowerCase();
+  if (!p) return null;
+  if (p.endsWith('/')) p += '**';
+  const body = p
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*/g, '\u0000')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\u0000/g, '.*');
+  // A pattern without "/" (like *.png) matches in every folder, like .gitignore
+  return new RegExp('^' + (anywhere && !p.includes('/') ? '(?:.*/)?' : '') + body + '$');
+}
+
+function compileHidden(extra) {
+  const builtIn = DEFAULT_HIDDEN.map(p => globToRegExp(p, false));        // site files: repo root only
+  const custom = (Array.isArray(extra) ? extra : []).map(p => globToRegExp(p, true));
+  return builtIn.concat(custom).filter(Boolean);
+}
+
+function isHidden(path, hiddenRules) {
+  const lower = String(path).toLowerCase();
+  if (lower.split('/').some(part => part.startsWith('.'))) return true;   // .github, .gitignore ...
+  return hiddenRules.some(rule => rule.test(lower));
+}
+
+function buildEntry(path, size, item, repository) {
+  item = item || {};
+
+  let rawPath = String(path || item.path || item.filename || '').trim().replace(/^\/+/, '');
+  if (!rawPath && item.url) {
+    try { rawPath = decodeURIComponent(new URL(String(item.url)).pathname.split('/').pop() || ''); }
+    catch { rawPath = ''; }
   }
 
-  const normalized = config.files.map((item, index) => {
+  const filename = String(item.filename || rawPath.split('/').pop() || '').trim();
+  if (!filename) throw new Error('A file entry has no path, filename or URL.');
+
+  const extension = getExtension(filename);
+  const name = String(item.name || '').trim() || ZC.prettyName(filename);
+  const category = String(item.category || '').trim() || ZC.categorize(rawPath || filename);
+  const description = String(item.description || '').trim() ||
+    (extension ? `Free ${extension.toUpperCase()} download.` : 'Free download.');
+
+  return {
+    name,
+    filename,
+    path: rawPath,
+    category,
+    description,
+    // The real size from GitHub wins over a size typed in config.json
+    size: size || item.size || item.sizeBytes || 0,
+    url: makeDownloadURL(item.url ? item : { name, path: rawPath }, repository),
+    extension
+  };
+}
+
+/* Every file found in the repository (live mode) */
+function buildFromTree(treeFiles, config) {
+  const hiddenRules = compileHidden(config.hide);
+  const overrides = new Map();
+  (Array.isArray(config.files) ? config.files : []).forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const key = String(item.path || item.filename || '').trim().replace(/^\/+/, '').toLowerCase();
+    if (key) overrides.set(key, item);
+  });
+
+  const entries = [];
+
+  treeFiles.forEach(file => {
+    if (isHidden(file.path, hiddenRules)) return;
+    entries.push(buildEntry(file.path, file.size, overrides.get(file.path.toLowerCase()), config.repository));
+  });
+
+  // Files hosted somewhere else (config entries that have their own https URL)
+  (Array.isArray(config.files) ? config.files : []).forEach(item => {
+    if (item && item.url) entries.push(buildEntry(null, 0, item, config.repository));
+  });
+
+  return entries;
+}
+
+/* Saved list from config.json (fallback when GitHub cannot be reached) */
+function normalizeConfig(config) {
+  if (!config || typeof config !== 'object' || !config.repository) {
+    throw new Error('Invalid config.json: expected a repository object.');
+  }
+  const list = Array.isArray(config.files) ? config.files : [];
+  return list.map((item, index) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
       throw new Error(`File entry ${index + 1} is not a valid object.`);
     }
-
-    const path = String(item.path || item.filename || '').trim();
-    const filename = String(item.filename || path.split('/').pop() || '').trim();
-    const name = String(item.name || filename || '').trim();
-    const category = String(item.category || '').trim();
-
-    if (!name) throw new Error(`File entry ${index + 1} needs a name.`);
-    if (!category) throw new Error(`"${name}" needs a category.`);
-    if (!item.url && !path) throw new Error(`"${name}" needs a path or URL.`);
-
-    return {
-      name,
-      filename,
-      path,
-      category,
-      description: String(item.description || '').trim(),
-      size: item.size ?? item.sizeBytes ?? 0,
-      url: makeDownloadURL(item, config.repository),
-      extension: getExtension(path)
-    };
+    return buildEntry(null, 0, item, config.repository);
   });
-  
-  return normalized;
+}
+
+function readTreeCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function writeTreeCache(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+}
+
+/* Ask GitHub which files exist in the repository right now */
+async function fetchRepoFiles(repository) {
+  const owner = String(repository.owner || '').trim();
+  const repo = String(repository.name || '').trim();
+  const branch = String(repository.branch || 'main').trim();
+  if (!owner || !repo) throw new Error('config.json needs repository.owner and repository.name.');
+
+  const key = `zc-tree-v1:${owner}/${repo}@${branch}`;
+  const cached = readTreeCache(key);
+
+  if (cached && Array.isArray(cached.files) && Date.now() - cached.time < TREE_CACHE_TTL) {
+    return { files: cached.files, source: 'cache' };
+  }
+
+  try {
+    const branchPath = branch.split('/').map(encodeURIComponent).join('/');
+    const response = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${branchPath}?recursive=1`
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 403 || response.status === 429
+          ? 'GitHub rate limit reached. Try again in a few minutes.'
+          : `GitHub returned HTTP ${response.status}.`
+      );
+    }
+
+    const data = await response.json();
+    if (!data || !Array.isArray(data.tree)) throw new Error('Unexpected response from GitHub.');
+
+    const list = data.tree
+      .filter(node => node.type === 'blob')
+      .map(node => ({ path: node.path, size: Number(node.size) || 0 }));
+
+    writeTreeCache(key, { time: Date.now(), files: list });
+    return { files: list, source: 'live' };
+
+  } catch (error) {
+    // Network problem or rate limit: fall back to the last list we saw
+    if (cached && Array.isArray(cached.files)) return { files: cached.files, source: 'stale-cache' };
+    throw error;
+  }
 }
 
 function displaySize(size) {
@@ -1204,10 +1342,15 @@ function renderFiles() {
     `SHOWING ${visibleFiles.length} OF ${files.length} FILES`;
 
   if (!visibleFiles.length) {
-    grid.innerHTML = `
+    grid.innerHTML = files.length ? `
       <div class="empty-state">
         <strong>No files found.</strong><br>
         Try another search or category.
+      </div>
+    ` : `
+      <div class="empty-state">
+        <strong>No downloads yet.</strong><br>
+        Files uploaded to the GitHub repository appear here automatically.
       </div>
     `;
     return;
@@ -1269,7 +1412,38 @@ async function loadLibrary() {
 
     const config = await response.json();
 
-    files = normalizeConfig(config);
+    if (!config || typeof config !== 'object' || !config.repository) {
+      throw new Error('Invalid config.json: expected a repository object.');
+    }
+
+    const autoDetect = config.autoDetect !== false;
+    let detected = null;
+
+    if (autoDetect) {
+      try {
+        detected = await fetchRepoFiles(config.repository);
+      } catch (syncError) {
+        console.warn('Live GitHub sync unavailable:', syncError);
+      }
+    }
+
+    if (detected) {
+      files = buildFromTree(detected.files, config);
+      setStatus(
+        detected.source === 'stale-cache'
+          ? 'Showing the last synced list (GitHub is busy right now).'
+          : 'Library synced with GitHub.',
+        'online'
+      );
+    } else {
+      files = normalizeConfig(config);
+      setStatus(
+        autoDetect
+          ? 'Showing the saved list (live GitHub sync is unavailable).'
+          : 'Library connected successfully.',
+        autoDetect ? '' : 'online'
+      );
+    }
 
     totalFiles.textContent = `${files.length} FILES`;
 
@@ -1280,8 +1454,6 @@ async function loadLibrary() {
 
     renderCategories();
     renderFiles();
-
-    setStatus('Library connected successfully.', 'online');
 
     errorMessage.textContent = '';
 

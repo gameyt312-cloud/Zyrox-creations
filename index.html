@@ -1112,8 +1112,7 @@ function normalizeConfig(config) {
       category,
       description: String(item.description || '').trim(),
       size: item.size ?? item.sizeBytes ?? 0,
-      url: makeDownloadURL(item, config.rep
-ository),
+      url: makeDownloadURL(item, config.repository),
       extension: getExtension(path)
     };
   });

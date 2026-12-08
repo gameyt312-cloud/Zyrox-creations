@@ -10,14 +10,16 @@
       "filename": "zyroxAfk.jar",
       "path": "zyroxAfk.jar",
       "description": "Zyrox AFK plugin for Minecraft servers.",
-      "category": "Minecraft Plugins"
+      "category": "Minecraft Plugins",
+      "size": 101659
     },
     {
       "name": "Zyrox Shop",
       "filename": "zyrox-shop.jar",
       "path": "zyrox-shop.jar",
       "description": "Zyrox Shop plugin for Minecraft servers.",
-      "category": "Minecraft Plugins"
+      "category": "Minecraft Plugins",
+      "size": 39028
     }
   ]
 }
